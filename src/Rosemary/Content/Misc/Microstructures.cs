@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.IO;
+using Terraria.ModLoader;
 using Terraria.WorldBuilding;
 
 namespace Rosemary.Content.Misc;
@@ -37,11 +38,16 @@ file static class Microstructures
 
         void GeneratePatch()
         {
-            var start = Rand.Next(140, Main.maxTilesX - 140);
+            var start = Rand.Next(WorldGen.oceanDistance, (int)(Main.maxTilesX * 0.46f));
+
+            if (Rand.NextBool())
+            {
+                start = Main.maxTilesX - start;
+            }
 
             var size = Rand.Next(6, 17);
 
-            var validTiles = new int[]
+            var validTiles = new[]
             {
                 TileID.Grass,
                 TileID.Dirt,
@@ -49,6 +55,8 @@ file static class Microstructures
                 TileID.ClayBlock,
                 TileID.JungleGrass,
                 TileID.Mud,
+
+                ModContent.TileType<GravelTile>(),
             };
 
             var lastY = -1;
@@ -255,6 +263,144 @@ file static class Microstructures
             };
 
             return neighbors.Any(t => !t.HasTile || !Main.tileSolid[t.TileType]);
+        }
+
+        static bool CheckClouds(int i, int j)
+        {
+            for (var y = j; y < j + 30; y++)
+            {
+                var tile = Framing.GetTileSafely(i, y);
+
+                if (tile.HasTile && TileID.Sets.Clouds[tile.TileType])
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    [GenPasses.After(GenPasses.SurfaceOreAndStone, $"{nameof(Rosemary)}: GRAVEL_PATCHES", 4.22f)]
+    private static void GravelPatchesPass(GenerationProgress progress, GameConfiguration configuration)
+    {
+        progress.Message = Mods.Rosemary.Content.Misc.WorldGen.GravelPatches.GetTextValue();
+
+        var count = (Main.maxTilesX - 4200) / 2100;
+        count += Rand.Next(3);
+
+        var placed = 0;
+        var bail = 0;
+
+        while (placed < count)
+        {
+            GeneratePatch();
+
+            bail++;
+
+            if (bail >= 200)
+            {
+                return;
+            }
+        }
+
+        return;
+
+        void GeneratePatch()
+        {
+            var start = Rand.Next(WorldGen.oceanDistance, Main.maxTilesX / 3);
+            if (Rand.NextBool())
+            {
+                start = Main.maxTilesX - start;
+            }
+
+            var validTiles = new[]
+            {
+                TileID.Grass,
+                TileID.CrimsonGrass,
+                TileID.CorruptGrass,
+                TileID.Dirt,
+                TileID.ClayBlock,
+            };
+
+            var radius = Rand.Next(6, 17);
+
+            var center = new Point(start, -1);
+
+            for (var y = 20; y < Main.worldSurface + 20; y++)
+            {
+                var tile = Framing.GetTileSafely(center.X, y);
+                var below = Framing.GetTileSafely(center.X, y + 1);
+
+                var aboveSolid = (tile.HasTile
+                               && Main.tileSolid[tile.TileType])
+                              || tile.LiquidAmount > 0;
+
+                if (aboveSolid
+                 || !below.HasTile
+                 || !validTiles.Contains(below.TileType)
+                 || CheckClouds(center.X, y))
+                {
+                    continue;
+                }
+
+                center.Y = y;
+            }
+
+            if (!CheckArea()
+             || center.Y == -1)
+            {
+                return;
+            }
+
+            for (var i = center.X - radius; i <= center.X + radius; i++)
+            for (var j = center.Y - 9; j <= center.Y + 30; j++)
+            {
+                var diff = new Vector2(i, j) - center.ToVector2();
+                diff.Y *= 1.7f;
+
+                var angle = diff.ToRotation();
+
+                var variance = MathF.Sin(angle * 5f) + (MathF.Cos(2 + angle * 2f) * 0.5f);
+                variance += Rand.Next(-1, 2);
+
+                if (diff.Length() < radius + variance)
+                {
+                    var tile = Framing.GetTileSafely(i, j);
+
+                    if (tile.HasTile)
+                    {
+                        tile.TileType = (ushort)ModContent.TileType<GravelTile>();
+                    }
+                }
+            }
+
+            placed++;
+            bail -= 30;
+
+            return;
+
+            bool CheckArea()
+            {
+                for (var i = center.X - (radius + 2); i <= center.X + (radius + 2); i++)
+                for (var j = center.Y - 12; j <= center.Y + 30; j++)
+                {
+                    var tile = Framing.GetTileSafely(i, j);
+
+                    var type = tile.TileType;
+
+                    if (Main.tileDungeon[type]
+                     || TileID.Sets.Clouds[type]
+                     || TileID.Sets.Conversion.Sand[type]
+                     || type == ModContent.TileType<GravelTile>()
+                     || tile.LiquidAmount > 0)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
         }
 
         static bool CheckClouds(int i, int j)

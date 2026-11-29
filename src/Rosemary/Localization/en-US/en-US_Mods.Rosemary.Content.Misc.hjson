@@ -1,4 +1,4 @@
-﻿DinosaurExtendoGrip: {
+DinosaurExtendoGrip: {
 	DisplayName: Dino Grabber
 	Tooltip:
 		'''
@@ -133,6 +133,7 @@ EncumberingStone: {
 WorldGen: {
 	ZenithSeedThorns: Growing thorns
 	RockPatches: Throwing stones
+	GravelPatches: Eroding rock
 }
 
 Map.Sunflower: Sunflower

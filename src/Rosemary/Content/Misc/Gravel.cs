@@ -137,6 +137,8 @@ public sealed class GravelTile : ModTile
         Main.tileMerge[Type][TileID.Grass] = true;
         Main.tileMerge[TileID.Stone][Type] = true;
         Main.tileMerge[Type][TileID.Stone] = true;
+        Main.tileMerge[TileID.ClayBlock][Type] = true;
+        Main.tileMerge[Type][TileID.ClayBlock] = true;
 
         AddMapEntry(new Color(130, 119, 107));
 
