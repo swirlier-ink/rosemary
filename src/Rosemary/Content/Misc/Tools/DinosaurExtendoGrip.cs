@@ -1528,7 +1528,7 @@ public sealed class DinosaurExtendoGripHoldout : ModProjectile
         return diff.ToRotation() - MathF.PiOver2 - player.fullRotation;
     }
 
-    public override bool DisplayDollSettings(Player doll, TEDisplayDoll.DisplayDollPose pose, ref int aiStyle, ref int aiType)
+    public override bool DisplayDollSettings(Player doll, TEDisplayDoll.DisplayDollPose pose, Item item, ref int aiStyle, ref int aiType)
     {
         var offset = new Vector2(120f, 0f);
 
