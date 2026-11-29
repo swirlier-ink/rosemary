@@ -971,6 +971,8 @@ partial class ElkLangItemSets
 
     private sealed class ElkItemNameTooltip(Item item) : ITooltipProvider
     {
+        public bool DrawPanel => false;
+
         public Vector2 GetSize()
         {
             if (ItemID.Sets.UsesElkName[item.type] is not { } phrase)

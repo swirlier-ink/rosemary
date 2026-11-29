@@ -11,6 +11,7 @@ using System.Reflection;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
+using Terraria.GameContent.UI.Elements;
 using Terraria.ModLoader;
 using Terraria.ModLoader.UI;
 using Terraria.UI.Chat;
@@ -29,6 +30,8 @@ public static class ModBestiaryPercentage
 {
     private sealed class Tooltip(ElkPhrase phrase, string percent) : ITooltipProvider
     {
+        public bool DrawPanel => false;
+
         public Vector2 GetSize()
         {
             var size = phrase.Measure(1f);

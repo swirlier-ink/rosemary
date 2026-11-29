@@ -136,8 +136,10 @@ public static class ElkLanguage
         sb.DrawPhrase(phrase, position, color, scale, origin);
     }
 
-    private sealed class SimpleElkTooltip(ElkPhrase phrase) : ITooltipProvider
+    private sealed class SimpleElkTooltip(ElkPhrase phrase, bool usePanel) : ITooltipProvider
     {
+        public bool DrawPanel => usePanel;
+
         public Vector2 GetSize()
         {
             return phrase.Measure(1f);
@@ -145,13 +147,18 @@ public static class ElkLanguage
 
         public void Draw(SpriteBatch sb, Vector2 topLeft)
         {
-            sb.DrawPhraseWithOutline(phrase, topLeft + new Vector2(6f, 8f), Color.White, Color.Black, 1f, Vector2.Zero);
+            if (!DrawPanel)
+            {
+                topLeft += new Vector2(6f, 8f);
+            }
+
+            sb.DrawPhraseWithOutline(phrase, topLeft, Color.White, Color.Black, 1f, Vector2.Zero);
         }
     }
 
     extension(Main)
     {
-        public static void SetElkTooltip(ElkPhrase phrase) => Main.SetCustomTooltip(new SimpleElkTooltip(phrase));
+        public static void SetElkTooltip(ElkPhrase phrase, bool usePanel = false) => Main.SetCustomTooltip(new SimpleElkTooltip(phrase, usePanel));
     }
 }
 
