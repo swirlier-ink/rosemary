@@ -1,4 +1,4 @@
-DinosaurExtendoGrip: {
+﻿DinosaurExtendoGrip: {
 	DisplayName: Dino Grabber
 	Tooltip:
 		'''
@@ -138,6 +138,6 @@ WorldGen: {
 Map.Sunflower: Sunflower
 
 GravelItem: {
-	DisplayName: Gravel
+	DisplayName: Gravel Block
 	Tooltip: ""
 }
