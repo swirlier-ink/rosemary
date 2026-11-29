@@ -17,7 +17,7 @@ public static class TileMerging
 {
     private static readonly Dictionary<int, Asset<Texture2D>> texture_overlay_by_type = [];
 
-    private static Dictionary<int, HashSet<int>> MergesWith { get; } = [];
+    private static readonly Dictionary<int, HashSet<int>> merges_with = [];
 
     private static readonly Point[] offsets =
     [
@@ -68,8 +68,8 @@ public static class TileMerging
 
         foreach (var targetType in targetTypes)
         {
-            MergesWith.TryAdd(targetType, []);
-            MergesWith[targetType].Add(type);
+            merges_with.TryAdd(targetType, []);
+            merges_with[targetType].Add(type);
 
             Main.tileMerge[type][targetType] = true;
             Main.tileMerge[targetType][type] = true;
@@ -89,8 +89,8 @@ public static class TileMerging
 
         foreach (var targetType in targetTypes)
         {
-            MergesWith.TryAdd(targetType, []);
-            MergesWith[targetType].Add(type);
+            merges_with.TryAdd(targetType, []);
+            merges_with[targetType].Add(type);
 
             Main.tileMerge[type][targetType] = true;
             Main.tileMerge[targetType][type] = true;
@@ -107,7 +107,7 @@ public static class TileMerging
 
         if (tile.HasTile
          && TileDrawing.IsVisible(tile)
-         && MergesWith.TryGetValue(type, out var merges)
+         && merges_with.TryGetValue(type, out var merges)
          && merges.Count > 0)
         {
             DrawMerge(sb, i, j, merges);
