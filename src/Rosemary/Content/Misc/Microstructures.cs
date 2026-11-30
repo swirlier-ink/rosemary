@@ -18,7 +18,7 @@ file static class Microstructures
     {
         progress.Message = Mods.Rosemary.Content.Misc.WorldGen.RockPatches.GetTextValue();
 
-        var count = ((Main.maxTilesX - 4200) / 2100) * 2;
+        var count = (((Main.maxTilesX - 4200) / 2100) + 1) * 2;
         var placed = 0;
         var bail = 0;
 
@@ -286,8 +286,8 @@ file static class Microstructures
     {
         progress.Message = Mods.Rosemary.Content.Misc.WorldGen.GravelPatches.GetTextValue();
 
-        var count = (Main.maxTilesX - 4200) / 2100;
-        count += Rand.Next(3);
+        var count = (((Main.maxTilesX - 4200) / 2100) + 1) * 200;
+        count += Rand.Next(160);
 
         var placed = 0;
         var bail = 0;
@@ -298,7 +298,26 @@ file static class Microstructures
 
             bail++;
 
-            if (bail >= 200)
+            if (bail >= 400)
+            {
+                return;
+            }
+        }
+
+        // Surface patches
+        count = (((Main.maxTilesX - 4200) / 2100) + 1) * 4;
+        count += Rand.Next(5);
+
+        placed = 0;
+        bail = 0;
+
+        while (placed < count)
+        {
+            GeneratePatch(true);
+
+            bail++;
+
+            if (bail >= 100)
             {
                 return;
             }
@@ -306,45 +325,70 @@ file static class Microstructures
 
         return;
 
-        void GeneratePatch()
+        void GeneratePatch(bool surface = false)
         {
-            var start = Rand.Next(WorldGen.oceanDistance, Main.maxTilesX / 3);
-            if (Rand.NextBool())
-            {
-                start = Main.maxTilesX - start;
-            }
+            var start = Rand.Next(WorldGen.oceanDistance, Main.maxTilesX - WorldGen.oceanDistance);
 
-            var validTiles = new[]
+            var validTiles = new HashSet<int>()
             {
                 TileID.Grass,
                 TileID.CrimsonGrass,
                 TileID.CorruptGrass,
                 TileID.Dirt,
                 TileID.ClayBlock,
+                TileID.JungleGrass,
+                TileID.MushroomGrass,
+                TileID.Mud,
+                TileID.Silt,
             };
 
-            var radius = Rand.Next(6, 17);
+            if (!surface)
+            {
+                validTiles.Add(TileID.Stone);
+            }
+
+            var radius = surface ? Rand.Next(2, 17) : Rand.Next(3, 13);
 
             var center = new Point(start, -1);
 
-            for (var y = 20; y < Main.worldSurface + 20; y++)
+            var waterHeight = 0;
+
+            var max = surface ? (Main.worldSurface + 20) : (Main.UnderworldLayer - 40);
+
+            for (var y = 20; y < max; y++)
             {
                 var tile = Framing.GetTileSafely(center.X, y);
                 var below = Framing.GetTileSafely(center.X, y + 1);
 
                 var aboveSolid = (tile.HasTile
                                && Main.tileSolid[tile.TileType])
-                              || tile.LiquidAmount > 0;
+                              || (tile.LiquidAmount == 0 && !surface);
+
+                if (tile.LiquidAmount > 0)
+                {
+                    waterHeight++;
+                }
+                else
+                {
+                    waterHeight = Math.Max(waterHeight - 3, 0);
+                }
 
                 if (aboveSolid
                  || !below.HasTile
                  || !validTiles.Contains(below.TileType)
-                 || CheckClouds(center.X, y))
+                 || CheckClouds(center.X, y)
+                 || !Rand.NextBool(23))
                 {
                     continue;
                 }
 
                 center.Y = y;
+                break;
+            }
+
+            if (surface)
+            {
+                waterHeight = 12;
             }
 
             if (!CheckArea()
@@ -353,22 +397,27 @@ file static class Microstructures
                 return;
             }
 
+            var off = Rand.Next(MathF.Tau);
+
             for (var i = center.X - radius; i <= center.X + radius; i++)
-            for (var j = center.Y - 9; j <= center.Y + 30; j++)
+            for (var j = center.Y - (waterHeight + 2); j <= center.Y + 30; j++)
             {
                 var diff = new Vector2(i, j) - center.ToVector2();
-                diff.Y *= 1.7f;
+                diff.Y *= Utils.Remap(waterHeight, 0f, 40f, 2.5f, 0.4f);
 
                 var angle = diff.ToRotation();
 
-                var variance = MathF.Sin(angle * 5f) + (MathF.Cos(2 + angle * 2f) * 0.5f);
-                variance += Rand.Next(-1, 2);
+                var variance = MathF.Sin(off + angle * 5f) + (MathF.Cos(2 + angle * 2f) * 0.5f);
+                variance += Rand.Next(-3, 4);
 
                 if (diff.Length() < radius + variance)
                 {
                     var tile = Framing.GetTileSafely(i, j);
 
-                    if (tile.HasTile)
+                    if (tile.HasTile
+                     && Main.tileSolid[tile.TileType]
+                     && (validTiles.Contains(tile.TileType)
+                      || Main.tileMoss[tile.TileType]))
                     {
                         tile.TileType = (ushort)ModContent.TileType<GravelTile>();
                     }
@@ -376,30 +425,36 @@ file static class Microstructures
             }
 
             placed++;
-            bail -= 30;
+            bail -= 50;
 
             return;
 
             bool CheckArea()
             {
+                var water = 0;
+
                 for (var i = center.X - (radius + 2); i <= center.X + (radius + 2); i++)
-                for (var j = center.Y - 12; j <= center.Y + 30; j++)
+                for (var j = center.Y - (waterHeight + 4); j <= center.Y + 30; j++)
                 {
                     var tile = Framing.GetTileSafely(i, j);
 
                     var type = tile.TileType;
 
+                    if (tile.LiquidAmount > 0)
+                    {
+                        water++;
+                    }
+
                     if (Main.tileDungeon[type]
                      || TileID.Sets.Clouds[type]
                      || TileID.Sets.Conversion.Sand[type]
-                     || type == ModContent.TileType<GravelTile>()
-                     || tile.LiquidAmount > 0)
+                     || type == ModContent.TileType<GravelTile>())
                     {
                         return false;
                     }
                 }
 
-                return true;
+                return surface || water >= waterHeight * ((radius * 0.6f) - 5);
             }
         }
 

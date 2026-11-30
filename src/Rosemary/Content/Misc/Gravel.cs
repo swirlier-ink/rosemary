@@ -133,18 +133,24 @@ public sealed class GravelTile : ModTile
         TileID.Sets.ChecksForMerge[Type] = true;
         Main.tileMergeDirt[Type] = true;
 
-        Main.tileMerge[TileID.Grass][Type] = true;
-        Main.tileMerge[Type][TileID.Grass] = true;
-        Main.tileMerge[TileID.Stone][Type] = true;
-        Main.tileMerge[Type][TileID.Stone] = true;
-        Main.tileMerge[TileID.ClayBlock][Type] = true;
-        Main.tileMerge[Type][TileID.ClayBlock] = true;
+        AddMerge(TileID.Stone);
+        AddMerge(TileID.Silt);
+        AddMerge(TileID.ClayBlock);
+        AddMerge(TileID.Mud);
 
         AddMapEntry(new Color(130, 119, 107));
 
         RegisterItemDrop(ModContent.ItemType<GravelItem>());
 
         DustType = ModContent.DustType<GravelDust>();
+
+        return;
+
+        void AddMerge(int type)
+        {
+            Main.tileMerge[type][Type] = true;
+            Main.tileMerge[Type][type] = true;
+        }
     }
 
     public override void NumDust(int i, int j, bool fail, ref int num)
