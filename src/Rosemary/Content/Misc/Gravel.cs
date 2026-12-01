@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Threading.Channels;
 using Terraria;
 using Terraria.GameContent.Creative;
+using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -129,14 +130,19 @@ public sealed class GravelTile : ModTile
     {
         Main.tileSolid[Type] = true;
         Main.tileBlockLight[Type] = true;
-        TileID.Sets.CanBeDugByShovel[Type] = true;
+
         TileID.Sets.ChecksForMerge[Type] = true;
         Main.tileMergeDirt[Type] = true;
+        Main.tileBrick[Type] = true;
 
-        AddMerge(TileID.Stone);
-        AddMerge(TileID.Silt);
-        AddMerge(TileID.ClayBlock);
-        AddMerge(TileID.Mud);
+        TileID.Sets.CanBeDugByShovel[Type] = true;
+        TileID.Sets.Falling[Type] = true;
+        TileID.Sets.Suffocate[Type] = true;
+        TileID.Sets.NoPassiveFall[Type] = true;
+
+        TileID.Sets.FallingBlockProjectile[Type] = new(ModContent.ProjectileType<GravelBall>());
+
+        TileID.Sets.CanBeClearedDuringOreRunner[Type] = true;
 
         AddMapEntry(new Color(130, 119, 107));
 
@@ -144,13 +150,34 @@ public sealed class GravelTile : ModTile
 
         DustType = ModContent.DustType<GravelDust>();
 
-        return;
+        MineResist = 0.5f;
+    }
 
-        void AddMerge(int type)
+    public override void EmitParticles(int i, int j, Tile tile, short tileFrameX, short tileFrameY, Color tileLight, bool visible)
+    {
+        if (!visible)
         {
-            Main.tileMerge[type][Type] = true;
-            Main.tileMerge[Type][type] = true;
+            return;
         }
+
+        var below = Framing.GetTileSafely(i, j + 1);
+
+        if ((below.HasTile
+          && Main.tileSolid[below.TileType]
+          && !TileID.Sets.Platforms[below.TileType]
+          && TileDrawing.IsVisible(below))
+         || !Rand.NextBool(16))
+        {
+            return;
+        }
+
+        var topLeft = new Point(i, j).ToWorldCoordinates(0f, 0f);
+
+        var dust = Dust.NewDustDirect(topLeft, 16, 16, ModContent.DustType<GravelDust>());
+
+        dust.scale -= Rand.Next(0.6f);
+        dust.velocity = new Vector2(Rand.Next(-0.4f, 0.4f), Rand.Next(0.4f));
+        dust.rotation = Rand.Next(MathF.Tau);
     }
 
     public override void NumDust(int i, int j, bool fail, ref int num)
@@ -169,7 +196,7 @@ public sealed class GravelTile : ModTile
     {
         if (falling)
         {
-            if (!Rand.NextBool())
+            if (!Rand.NextBool(3))
             {
                 dust.active = false;
 
@@ -203,5 +230,27 @@ public sealed class GravelTile : ModTile
             dust.position.Y -= 3f;
             dust.velocity = new Vector2(-(player.velocity.X * 0.2f), Rand.Next(-2f, -0.4f));
         }
+    }
+}
+
+public sealed class GravelBall : ModProjectile
+{
+    public override string Texture => Assets.Misc.Gravel_Falling.KEY;
+
+    public override void SetStaticDefaults()
+    {
+        Main.projFrames[Type] = 3;
+
+        ProjectileID.Sets.FallingBlockDoesNotFallThroughPlatforms[Type] = true;
+        ProjectileID.Sets.ForcePlateDetection[Type] = true;
+
+        ProjectileID.Sets.FallingBlockTileItem[Type] = new(ModContent.TileType<GravelTile>(), ModContent.ItemType<GravelItem>());
+    }
+
+    public override void SetDefaults()
+    {
+        Projectile.CloneDefaults(ProjectileID.SiltBall);
+
+        Projectile.frame = Rand.Next(Main.projFrames[Type]);
     }
 }

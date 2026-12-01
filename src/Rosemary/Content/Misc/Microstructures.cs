@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Microsoft.Xna.Framework;
 using Rosemary.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.IO;
@@ -286,7 +286,7 @@ file static class Microstructures
     {
         progress.Message = Mods.Rosemary.Content.Misc.WorldGen.GravelPatches.GetTextValue();
 
-        var count = (((Main.maxTilesX - 4200) / 2100) + 1) * 200;
+        var count = (((Main.maxTilesX - 4200) / 2100) + 1) * 220;
         count += Rand.Next(160);
 
         var placed = 0;
@@ -327,7 +327,7 @@ file static class Microstructures
 
         void GeneratePatch(bool surface = false)
         {
-            var start = Rand.Next(WorldGen.oceanDistance, Main.maxTilesX - WorldGen.oceanDistance);
+            var start = Rand.Next(20, Main.maxTilesX - 20);
 
             var validTiles = new HashSet<int>()
             {
