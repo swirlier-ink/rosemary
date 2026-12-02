@@ -90,7 +90,7 @@ public static class TileStepHandler
 		var player = self.Player;
 
         var bottomRight = player.BottomRight;
-        bottomRight.Y += 4f;
+        bottomRight.Y += 2f;
 
         var tiles = Collision.GetTilesIn(player.TopLeft, bottomRight);
 
@@ -123,7 +123,7 @@ public static class TileStepHandler
 			{
 				steppableTile.PlayerStep(i, j, player, TileStepCondition.OnEnter);
 
-				if (player.velocity.Y > 0)
+				if (player.velocity.Y > player.gravity)
                 {
                     steppableTile.PlayerStep(i, j, player, TileStepCondition.OnFall);
                 }

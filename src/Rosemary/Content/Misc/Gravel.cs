@@ -56,7 +56,7 @@ public sealed class GravelItem : ModItem
     }
 }
 
-public sealed class GravelTile : ModTile
+public sealed class GravelTile : ModTile, ISteppableTile
 {
     public override string Texture => Assets.Misc.GravelTile.KEY;
 
@@ -119,52 +119,59 @@ public sealed class GravelTile : ModTile
         num = fail ? 1 : 3;
     }
 
-    public override bool HasWalkDust(int frameX, int frameY) => true;
-
-    public override void WalkDust(int frameX, int frameY, ref int dustType, ref bool makeDust, ref Color color)
+    void ISteppableTile.PlayerStep(int i, int j, Player player, TileStepCondition condition)
     {
-        dustType = DustType;
+        if (i != (int)(player.Center.X / 16f))
+        {
+            return;
+        }
+
+        switch (condition)
+        {
+            case TileStepCondition.OnMovement:
+            {
+                var chance = 7 - (int)(MathF.Abs(player.velocity.X));
+                chance = Math.Max(chance, 2);
+
+                var dust = Dust.NewDustDirect(new Vector2(player.position.X, player.Bottom.Y - 2), player.width, 6, DustType, 0f, 0f, 50, Color.White);
+
+                if (!Rand.NextBool(chance))
+                {
+                    dust.active = false;
+
+                    return;
+                }
+
+                dust.position.X -= player.velocity.X * 0.6f;
+                dust.position.Y -= 3f;
+                dust.velocity = new Vector2(-(player.velocity.X * 0.2f), Rand.Next(-2f, -0.4f));
+            }
+            break;
+
+            case TileStepCondition.OnFall:
+            {
+                for (var k = 0; k < 8; k++)
+                {
+                    var dust = Dust.NewDustDirect(new Vector2(player.position.X, player.Bottom.Y - 2), player.width, 6, DustType, 0f, 0f, 50, Color.White);
+
+                    var diff = (dust.position.X - player.Center.X);
+
+                    var halfWidth = player.width * 0.5f;
+                    var spike = (halfWidth - MathF.Abs(diff)) / halfWidth;
+
+                    spike += 0.2f;
+
+                    dust.velocity = new Vector2(diff * 0.2f, spike * Rand.Next(-2.3f, -1f));
+
+                    dust.scale = Rand.Next(0.8f, 1.05f);
+                }
+            }
+            break;
+        }
     }
 
-    public static void AdvancedWalkDust(Player player, bool falling, Dust dust)
-    {
-        if (falling)
-        {
-            if (!Rand.NextBool(3))
-            {
-                dust.active = false;
-
-                return;
-            }
-
-            var diff = (dust.position.X - player.Center.X);
-
-            var halfWidth = player.width * 0.5f;
-            var spike = (halfWidth - MathF.Abs(diff)) / halfWidth;
-
-            spike += 0.2f;
-
-            dust.velocity = new Vector2(diff * 0.2f, spike * Rand.Next(-2.3f, -1f));
-
-            dust.scale = Rand.Next(0.8f, 1.05f);
-        }
-        else
-        {
-            var chance = 7 - (int)(MathF.Abs(player.velocity.X));
-            chance = Math.Max(chance, 2);
-
-            if (!Rand.NextBool(chance))
-            {
-                dust.active = false;
-
-                return;
-            }
-
-            dust.position.X -= player.velocity.X * 0.6f;
-            dust.position.Y -= 3f;
-            dust.velocity = new Vector2(-(player.velocity.X * 0.2f), Rand.Next(-2f, -0.4f));
-        }
-    }
+    void ISteppableTile.StepRecencyDecay(int i, int j, TileStepHandler.StepInfo info)
+    { }
 }
 
 public sealed class GravelBall : ModProjectile

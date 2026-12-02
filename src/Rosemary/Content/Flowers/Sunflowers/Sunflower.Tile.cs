@@ -8,6 +8,7 @@ using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent.Drawing;
+using Terraria.GameContent.Metadata;
 using Terraria.ID;
 using Terraria.IO;
 using Terraria.ModLoader;
@@ -220,6 +221,8 @@ public sealed class SunflowerTile : ModTile
         TileID.Sets.GetsDestroyedForMeteors[Type] = true;
         TileID.Sets.SlowlyDiesInWater[Type] = true;
         TileID.Sets.AttractsStormLightning[Type] = true;
+
+        TileMaterials.SetForTileId(Type, TileMaterials._materialsByName["Plant"]);
 
         // Vanilla sunflowers reduce evil biome counts, should tall
         // sunflowers reduce them by less to compensate for their height?

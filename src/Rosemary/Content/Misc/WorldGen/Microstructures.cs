@@ -1,13 +1,18 @@
 ﻿using Microsoft.Xna.Framework;
 using Rosemary.Common;
+using Rosemary.Content.Flowers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.IO;
 using Terraria.ModLoader;
+using Terraria.ObjectData;
 using Terraria.WorldBuilding;
+using static Daybreak.Mathematics.V1.Angle;
 
 namespace Rosemary.Content.Misc;
 
@@ -306,7 +311,7 @@ file static class Microstructures
 
         // Surface patches
         count = (((Main.maxTilesX - 4200) / 2100) + 1) * 4;
-        count += Rand.Next(5);
+        count += Rand.Next(5) + 3;
 
         placed = 0;
         bail = 0;
@@ -420,6 +425,25 @@ file static class Microstructures
                       || Main.tileMoss[tile.TileType]))
                     {
                         tile.TileType = (ushort)ModContent.TileType<GravelTile>();
+
+                        if (!surface)
+                        {
+                            continue;
+                        }
+
+                        var above = Framing.GetTileSafely(i, j - 1);
+
+                        if (!above.HasTile
+                         && above.LiquidAmount <= 0
+                         && !tile.IsHalfBlock
+                         && tile.Slope.Block)
+                        {
+                            var type = ModContent.TileType<HeatherTile>();
+                            var tod = TileObjectData.GetTileData(type, 0);
+                            var style = Rand.Next(tod.RandomStyleRange);
+
+                            WorldGen.PlaceTile(i, j - 1, ModContent.TileType<HeatherTile>(), true, style: style);
+                        }
                     }
                 }
             }

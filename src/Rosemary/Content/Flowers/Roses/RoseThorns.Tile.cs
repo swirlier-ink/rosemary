@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Rosemary.Common;
 using Terraria;
 using Terraria.GameContent.Drawing;
+using Terraria.GameContent.Metadata;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -61,6 +62,8 @@ public sealed class RoseThorn : ModTile
         TileID.Sets.TouchDamageImmediate[Type] = 25;
 
         TileID.Sets.IgnoredByGrowingSaplings[Type] = true;
+
+        TileMaterials.SetForTileId(Type, TileMaterials._materialsByName["Plant"]);
 
         // TileID.Sets.Conversion.Thorn[Type] = true;
 
