@@ -1,10 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
-using MonoMod.Cil;
 using Rosemary.Common;
 using System;
-using System.Diagnostics;
-using System.Threading.Channels;
-using Rosemary.Common.Tiles;
+using Rosemary.Core;
 using Terraria;
 using Terraria.GameContent.Creative;
 using Terraria.GameContent.Drawing;
@@ -59,7 +56,7 @@ public sealed class GravelItem : ModItem
     }
 }
 
-public sealed class GravelTile : ModTile, ISteppableTile
+public sealed class GravelTile : ModTile
 {
     public override string Texture => Assets.Misc.GravelTile.KEY;
 
@@ -89,13 +86,6 @@ public sealed class GravelTile : ModTile, ISteppableTile
 
         MineResist = 0.5f;
     }
-
-    public void PlayerStep(int i, int j, Player player, TileStepCondition condition)
-    {
-	    // TODO
-    }
-
-    public void StepRecencyDecay(int i, int j, TileStepHandler.StepInfo info) { }
 
     public override void EmitParticles(int i, int j, Tile tile, short tileFrameX, short tileFrameY, Color tileLight, bool visible)
     {
