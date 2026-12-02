@@ -4,6 +4,7 @@ using Rosemary.Common;
 using System;
 using System.Diagnostics;
 using System.Threading.Channels;
+using Rosemary.Common.Tiles;
 using Terraria;
 using Terraria.GameContent.Creative;
 using Terraria.GameContent.Drawing;
@@ -58,73 +59,9 @@ public sealed class GravelItem : ModItem
     }
 }
 
-public sealed class GravelTile : ModTile
+public sealed class GravelTile : ModTile, ISteppableTile
 {
     public override string Texture => Assets.Misc.GravelTile.KEY;
-
-    public override void Load()
-    {
-        // In the future, tModLoader hooks will be tolerable
-        // TODO: Move out if needed elsewhere
-        IL_Player.MakeFloorDust += MakeFloorDust_ModifyGravelDust;
-    }
-
-    private static void MakeFloorDust_ModifyGravelDust(ILContext il)
-    {
-        var c = new ILCursor(il);
-
-        var typeIndex = ParameterIndex.Invalid;
-        var playerIndex = ParameterIndex.Invalid;
-        var fallingIndex = ParameterIndex.Invalid;
-
-        var dustIndexIndex = VariableIndex.Invalid;
-
-        ILLabel? continueLabel = null;
-
-        c.GotoNext(
-            MoveType.After,
-            i => i.MatchLdarg(out typeIndex),
-            i => i.MatchCall(typeof(TileLoader), nameof(TileLoader.HasWalkDust))
-        );
-
-        c.GotoNext(
-            MoveType.After,
-            i => i.MatchLdarg(out playerIndex),
-            i => i.MatchCall<Player>(nameof(Player.CanSpawnWalkingEffects)),
-            i => i.MatchLdarg(out fallingIndex),
-            i => i.MatchOr(),
-            i => i.MatchBrfalse(out continueLabel)
-        );
-
-        c.GotoNext(
-            MoveType.After,
-            i => i.MatchCall<Dust>(nameof(Dust.NewDust)),
-            i => i.MatchStloc(out dustIndexIndex)
-        );
-
-        Debug.Assert(continueLabel is not null);
-
-        c.EmitLdarg(playerIndex);
-        c.EmitLdarg(fallingIndex);
-        c.EmitLdarg(typeIndex);
-        c.EmitLdloc(dustIndexIndex);
-
-        c.EmitDelegate(
-            static (Player player, bool falling, int type, int index) =>
-            {
-                if (type != ModContent.TileType<GravelTile>())
-                {
-                    return false;
-                }
-
-                AdvancedWalkDust(player, falling, Main.dust[index]);
-
-                return true;
-            }
-        );
-
-        c.EmitBrtrue(continueLabel);
-    }
 
     public override void SetStaticDefaults()
     {
@@ -152,6 +89,13 @@ public sealed class GravelTile : ModTile
 
         MineResist = 0.5f;
     }
+
+    public void PlayerStep(int i, int j, Player player, TileStepCondition condition)
+    {
+	    // TODO
+    }
+
+    public void StepRecencyDecay(int i, int j, TileStepHandler.StepInfo info) { }
 
     public override void EmitParticles(int i, int j, Tile tile, short tileFrameX, short tileFrameY, Color tileLight, bool visible)
     {
@@ -185,9 +129,9 @@ public sealed class GravelTile : ModTile
         num = fail ? 1 : 3;
     }
 
-    public override bool HasWalkDust() => true;
+    public override bool HasWalkDust(int frameX, int frameY) => true;
 
-    public override void WalkDust(ref int dustType, ref bool makeDust, ref Color color)
+    public override void WalkDust(int frameX, int frameY, ref int dustType, ref bool makeDust, ref Color color)
     {
         dustType = DustType;
     }
