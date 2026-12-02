@@ -1,7 +1,4 @@
-﻿using System.Linq;
-using MonoMod.Cil;
-using Terraria;
-using Terraria.ID;
+﻿using Terraria;
 using Terraria.ModLoader;
 
 namespace Rosemary.Content.Misc;
@@ -26,7 +23,7 @@ public sealed class EnvironmentalPreservationToggle : CommonBuilderToggle
     {
         return
             CurrentState == 0
-                ? Mods.Rosemary.Content.Misc.CritterCompanionship.On.GetTextValue()
-                : Mods.Rosemary.Content.Misc.CritterCompanionship.Off.GetTextValue();
+                ? Mods.Rosemary.Content.Misc.EnvironmentalPreservation.On.GetTextValue()
+                : Mods.Rosemary.Content.Misc.EnvironmentalPreservation.Off.GetTextValue();
     }
 }
