@@ -310,8 +310,8 @@ file static class Microstructures
         }
 
         // Surface patches
-        count = (((Main.maxTilesX - 4200) / 2100) + 1) * 4;
-        count += Rand.Next(5) + 3;
+        count = (((Main.maxTilesX - 4200) / 2100) + 1) * 5;
+        count += Rand.Next(5);
 
         placed = 0;
         bail = 0;
@@ -334,7 +334,7 @@ file static class Microstructures
         {
             var start = Rand.Next(20, Main.maxTilesX - 20);
 
-            var validTiles = new HashSet<int>()
+            var validTiles = new HashSet<int>
             {
                 TileID.Grass,
                 TileID.CrimsonGrass,
