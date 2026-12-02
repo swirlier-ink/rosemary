@@ -115,7 +115,7 @@ public static class TileObjectDataExtensions
     {
         public PrimaryTileObjectDataBuilder NewTileData(TileObjectData? cloneStyle = null)
         {
-            return new PrimaryTileObjectDataBuilder(tile.Type, cloneStyle ?? new TileObjectData(TileObjectData._baseObject));
+            return new PrimaryTileObjectDataBuilder(tile.Type, cloneStyle?.Clone() ?? new TileObjectData(TileObjectData._baseObject));
         }
     }
 
