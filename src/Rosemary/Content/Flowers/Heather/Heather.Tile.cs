@@ -52,7 +52,7 @@ public sealed class HeatherTile : ModTile, ISteppableTile
              )
             .RandomStyleRange(15)
             .StyleHorizontal(true)
-            .StyleWrapLimit(5)
+            .StyleWrapLimit(7)
             .Register();
 
         DustType = DustID.GrassBlades;
@@ -113,6 +113,11 @@ public sealed class HeatherTile : ModTile, ISteppableTile
             10
         );
 
+        if ((int)slope >= 6)
+        {
+            tileFrameY = 60;
+        }
+        
         offsetY += off;
 
         return;
