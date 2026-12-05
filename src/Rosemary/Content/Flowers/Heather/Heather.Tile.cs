@@ -113,11 +113,6 @@ public sealed class HeatherTile : ModTile, ISteppableTile
             10
         );
 
-        if ((int)slope >= 6)
-        {
-            tileFrameY = 60;
-        }
-
         offsetY += off;
 
         return;
