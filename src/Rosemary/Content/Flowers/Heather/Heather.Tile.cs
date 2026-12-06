@@ -33,6 +33,7 @@ public sealed class HeatherTile : ModTile, ISteppableTile
         TileID.Sets.BreakableWhenPlacing[Type] = true;
         TileID.Sets.SpawnsNatureFlies[Type] = true;
         TileID.Sets.IgnoredByGrowingSaplings[Type] = true;
+        TileID.Sets.AllowSlopedAnchor[Type] = true;
 
         TileMaterials.SetForTileId(Type, TileMaterials._materialsByName["Plant"]);
 
@@ -126,7 +127,17 @@ public sealed class HeatherTile : ModTile, ISteppableTile
         {
             tileFrameX = (short)(90 + ((i % 2) * 18));
         }
-        
+
+        var below = Framing.GetTileSafely(i, j + 1);
+
+        if (((below.Slope.DownLeft
+           || below.Slope.DownRight)
+          && !below.Slope.Block)
+         || below.IsHalfBlock)
+        {
+            off += 8;
+        }
+
         offsetY += off;
 
         return;

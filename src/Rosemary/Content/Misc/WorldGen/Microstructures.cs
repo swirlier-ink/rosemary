@@ -434,9 +434,7 @@ file static class Microstructures
                         var above = Framing.GetTileSafely(i, j - 1);
 
                         if (!above.HasTile
-                         && above.LiquidAmount <= 0
-                         && !tile.IsHalfBlock
-                         && tile.Slope.Block)
+                         && above.LiquidAmount <= 0)
                         {
                             var type = ModContent.TileType<HeatherTile>();
                             var tod = TileObjectData.GetTileData(type, 0);
