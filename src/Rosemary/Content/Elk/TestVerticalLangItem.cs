@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using Rosemary.Content.Flowers;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -45,5 +46,7 @@ public sealed class TestVerticalLangItem : ModItem
         Item.UseSound = SoundID.Item1;
 
         Item.rare = ItemRarityID.Purple;
+
+        Item.DefaultToPlaceableTile(ModContent.TileType<HeatherTile>());
     }
 }

@@ -41,7 +41,7 @@ public sealed class HeatherTile : ModTile, ISteppableTile
             .DrawFlipHorizontal(true)
             .LavaDeath(true)
             .WaterPlacement(LiquidPlacement.NotAllowed)
-            .AnchorBottom(new AnchorData(AnchorType.SolidTile | AnchorType.SolidSide, 1, 0))
+            .AnchorBottom(new AnchorData(AnchorType.SolidTile, 1, 0))
             .AnchorValidTiles(
                  TileID.Grass,
                  TileID.GolfGrass,
@@ -52,7 +52,7 @@ public sealed class HeatherTile : ModTile, ISteppableTile
              )
             .RandomStyleRange(15)
             .StyleHorizontal(true)
-            .StyleWrapLimit(7)
+            .StyleWrapLimit(5)
             .Register();
 
         DustType = DustID.GrassBlades;
@@ -86,7 +86,12 @@ public sealed class HeatherTile : ModTile, ISteppableTile
         info.Recency -= 0.01f;
     }
 
-    public override bool CanPlace(int i, int j) => WorldGen.IsFitToPlaceFlowerIn(i, j, Type);
+    public override bool CanPlace(int i, int j)
+    {
+        var ret = true;
+
+        return ret;
+    }
 
     public override void SetDrawPositions(int i, int j, ref int width, ref int offsetY, ref int height, ref short tileFrameX, ref short tileFrameY)
     {
@@ -102,31 +107,38 @@ public sealed class HeatherTile : ModTile, ISteppableTile
 
         squish = MathF.Pow(squish, 2f);
 
-        var dist = DistanceFromEdge();
+        var dist = DistanceFromEdge(j);
 
         var slope = dist == -1
             ? (0)
-            : (((half - dist) / (float)half) * 12f);
+            : (((half - dist) / (float)half) * 10f);
 
         var off = Math.Min(
             (int)(8 * squish) + (int)slope,
             10
         );
 
-        if ((int)slope >= 6)
+        if ((int)slope >= 8)
         {
             tileFrameY = 60;
+        }
+        else if ((int)slope >= 4)
+        {
+            tileFrameX = (short)(90 + ((i % 2) * 18));
         }
         
         offsetY += off;
 
         return;
 
-        int DistanceFromEdge()
+        int DistanceFromEdge(int y)
         {
+            var leftY = y;
+            var rightY = y;
+
             for (var k = 0; k < half; k++)
             {
-                if (!CheckTile(k) || !CheckTile(-k))
+                if (!Check(k))
                 {
                     return k;
                 }
@@ -134,9 +146,37 @@ public sealed class HeatherTile : ModTile, ISteppableTile
 
             return -1;
 
-            bool CheckTile(int k)
+            bool Check(int k)
             {
-                var tile = Framing.GetTileSafely(i + k, j);
+                var left = CheckTile(-k, leftY);
+                var right = CheckTile(k, rightY);
+
+                if (!left)
+                {
+                    left = CheckTile(-k, leftY -= 1);
+
+                    if (!left)
+                    {
+                        left = CheckTile(-k, leftY += 2);
+                    }
+                }
+
+                if (!right)
+                {
+                    right = CheckTile(k, rightY -= 1);
+
+                    if (!right)
+                    {
+                        right = CheckTile(k, rightY += 2);
+                    }
+                }
+
+                return left && right;
+            }
+
+            bool CheckTile(int k, int y)
+            {
+                var tile = Framing.GetTileSafely(i + k, y);
 
                 return tile.HasTile && tile.TileType == Type;
             }
