@@ -32,7 +32,7 @@ public static partial class MiscTileSets
         for (var i = 0; i < alternates; i++)
         {
             var data = TileObjectData.GetTileData(type, style, i);
-
+            
             priorFlattenAnchors[i] = data.FlattenAnchors;
             data.FlattenAnchors = true;
         }
