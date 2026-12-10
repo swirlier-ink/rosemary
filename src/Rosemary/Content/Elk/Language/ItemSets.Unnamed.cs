@@ -2,6 +2,7 @@
 using Rosemary.Common.IO;
 using System.Collections.Generic;
 using System.IO;
+using MonoMod.Cil;
 using Terraria;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -22,6 +23,15 @@ partial class ElkLangItemSets
         using var _ = ModLoader.LoadingSubText("Item names...?");
 
         LoadNames();
+
+        IL_PopupText.DrawItemTextPopups += DrawItemTextPopups_NameCreation;
+    }
+
+    private static void DrawItemTextPopups_NameCreation(ILContext il)
+    {
+        var c = new ILCursor(il);
+
+        c.GotoNext()
     }
 
     [OnUnload]
@@ -30,7 +40,9 @@ partial class ElkLangItemSets
         SaveNames();
     }
 
-    public static void Unnamed_Name(int type)
+    public static bool IsUnnamed(int type) => unnamed[type];
+
+    public static void Name(int type)
     {
         if (!unnamed[type]
          && unnamed_prior_names.ContainsKey(type))

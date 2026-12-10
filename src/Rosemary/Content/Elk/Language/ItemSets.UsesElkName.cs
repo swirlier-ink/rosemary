@@ -31,7 +31,6 @@ partial class ElkLangItemSets
         IL_Main.DrawMouseOver += DrawMouseOver_UsesElkName;
 
         On_PopupText.NewText_PopupTextContext_Item_Vector2_int_bool_bool += NewText_UsesElkName_UpdatePopupTextItems;
-        On_PopupText.ResetText += ResetText_UsesElkName;
 
         On_PopupText.GetTextHitbox += GetTextHitbox_UsesElkName;
         IL_PopupText.Update += Update_UsesElkName;
@@ -47,8 +46,6 @@ partial class ElkLangItemSets
 
     private const float elk_name_tooltip_scale = 1f;
     private const float elk_name_popup_scale = 1f;
-
-    private static Item?[] popupTextItems = new Item?[PopupText.popupText.Length];
 
     private static void ReforgeItemInReforgeSlot_UsesElkName(ILContext il)
     {
@@ -241,9 +238,7 @@ partial class ElkLangItemSets
         c.EmitDelegate(
             static (PopupText popupText) =>
             {
-                var index = PopupText.popupText.IndexOf(popupText);
-
-                var item = popupTextItems[index];
+                var item = popupText.Data?.Item;
 
                 return item is not null && usesElkName[item.type] is not null;
             }
@@ -436,9 +431,7 @@ partial class ElkLangItemSets
             c2.EmitDelegate(
                 static (PopupText popupText, ref Color origColor, float magic) =>
                 {
-                    var index = PopupText.popupText.IndexOf(popupText);
-
-                    var item = popupTextItems[index];
+                    var item = popupText.Data?.Item;
 
                     if (item is null || usesElkName[item.type] is not { } phrase)
                     {
@@ -515,9 +508,7 @@ partial class ElkLangItemSets
         c.EmitDelegate(
             static (PopupText popupText, Color origColor, float scaleMultiplier, float magic) =>
             {
-                var index = PopupText.popupText.IndexOf(popupText);
-
-                var item = popupTextItems[index];
+                var item = popupText.Data?.Item;
 
                 if (item is null || usesElkName[item.type] is not { } phrase)
                 {
@@ -631,41 +622,39 @@ partial class ElkLangItemSets
         c.EmitLdloc(collidingFlagIndex);
 
         c.EmitDelegate(
-            static (PopupText self, bool colliding) =>
+            static (PopupText popupText, bool colliding) =>
             {
                 const float epsilon = 0.0001f;
 
-                var index = PopupText.popupText.IndexOf(self);
-
-                var item = popupTextItems[index];
+                var item = popupText.Data?.Item;
 
                 if (item is null || usesElkName[item.type] is null)
                 {
                     return false;
                 }
 
-                var sign = MathF.Sign(self.velocity.X);
+                var sign = MathF.Sign(popupText.velocity.X);
 
                 if (colliding)
                 {
-                    if (MathF.Abs(self.velocity.X) < epsilon)
+                    if (MathF.Abs(popupText.velocity.X) < epsilon)
                     {
-                        self.velocity.X = Main.rand.NextBool().ToDirectionInt();
+                        popupText.velocity.X = Main.rand.NextBool().ToDirectionInt();
                     }
 
-                    sign = MathF.Sign(self.velocity.X);
+                    sign = MathF.Sign(popupText.velocity.X);
 
-                    self.velocity.X += 0.5f * sign;
-                    self.velocity.Y -= 0.3f;
+                    popupText.velocity.X += 0.5f * sign;
+                    popupText.velocity.Y -= 0.3f;
                 }
                 else
                 {
-                    self.velocity *= 0.84f;
+                    popupText.velocity *= 0.84f;
 
                     // Have the popup "remember" what direction it previously moved in.
-                    if (MathF.Abs(self.velocity.X) < epsilon)
+                    if (MathF.Abs(popupText.velocity.X) < epsilon)
                     {
-                        self.velocity.X = epsilon * sign;
+                        popupText.velocity.X = epsilon * sign;
                     }
                 }
 
@@ -686,9 +675,7 @@ partial class ElkLangItemSets
 
     private static Vector2 GetTextHitbox_UsesElkName(On_PopupText.orig_GetTextHitbox orig, PopupText self)
     {
-        var index = PopupText.popupText.IndexOf(self);
-
-        var item = popupTextItems[index];
+        var item = self.Data?.Item;
 
         if (item is null || usesElkName[item.type] is not { } phrase)
         {
@@ -698,33 +685,12 @@ partial class ElkLangItemSets
         return phrase.MeasureWithStack(elk_name_popup_scale, item.stack) * self.scale;
     }
 
-    private static void ResetText_UsesElkName(On_PopupText.orig_ResetText orig, PopupText text)
-    {
-        orig(text);
-
-        var index = PopupText.popupText.IndexOf(text);
-
-        popupTextItems[index] = null;
-    }
-
     private static int NewText_UsesElkName_UpdatePopupTextItems(On_PopupText.orig_NewText_PopupTextContext_Item_Vector2_int_bool_bool orig, PopupTextContext context, Item newItem, Vector2 position, int stack, bool noStack, bool longText)
     {
         var index = orig(context, newItem, position, stack, noStack, longText);
 
-        if (index <= -1)
-        {
-            return index;
-        }
-
-        // Should probably never happen.
-        if (popupTextItems.Length != PopupText.popupText.Length)
-        {
-            Array.Resize(ref popupTextItems, PopupText.popupText.Length);
-        }
-
-        popupTextItems[index] = newItem.Clone();
-
-        if (usesElkName[newItem.type] is not { } phrase)
+        if (index <= -1
+         || usesElkName[newItem.type] is not { } phrase)
         {
             return index;
         }
