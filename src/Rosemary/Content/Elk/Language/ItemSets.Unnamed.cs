@@ -1,12 +1,21 @@
-﻿using Rosemary.Common;
-using Rosemary.Common.IO;
-using System.Collections.Generic;
-using System.IO;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using MonoMod.Cil;
+using Newtonsoft.Json.Linq;
+using ReLogic.Graphics;
+using Rosemary.Common;
+using Rosemary.Common.IO;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using Terraria;
+using Terraria.GameContent;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
+using Terraria.UI.Chat;
 
 namespace Rosemary.Content.Elk;
 
@@ -31,7 +40,117 @@ partial class ElkLangItemSets
     {
         var c = new ILCursor(il);
 
-        c.GotoNext()
+        var popupTextIndex = VariableIndex.Invalid;
+        var scaleTargetIndex = ParameterIndex.Invalid;
+
+        ILLabel? contLoopTarget = null;
+
+        c.GotoNext(
+            MoveType.After,
+            i => i.MatchLdloc(out popupTextIndex),
+            i => i.MatchLdfld<PopupText>(nameof(PopupText.active)),
+            i => i.MatchBrfalse(out contLoopTarget)
+        );
+
+        c.Clone().GotoNext(
+            MoveType.After,
+            i => i.MatchLdarg(out scaleTargetIndex),
+            i => i.MatchStloc(out int _)
+        );
+
+        Debug.Assert(contLoopTarget is not null);
+
+        c.EmitLdloc(popupTextIndex);
+        c.EmitLdarg(scaleTargetIndex);
+        c.EmitDelegate(
+            static (PopupText popupText, float scaleTarget) =>
+            {
+                if (popupText.Data is not {  } data) // Unnamed: true
+                {
+                    return false;
+                }
+
+                var item = data.Item;
+
+                var phrase = ItemID.Sets.UsesElkName[item.type];
+
+                var text = popupText.displayText;
+
+                var font = FontAssets.MouseText.Value;
+
+                var size = phrase?.Measure(1f)
+                        ?? FontAssets.MouseText.Value.MeasureString(text);
+
+                var bounds = size.ToPoint();
+
+                bounds.X += 60;
+                bounds.Y += 30;
+
+                using var lease = RenderTargetPool.Shared.Rent(Graphics.Device, bounds.X, bounds.Y);
+
+                var sb = Main.spriteBatch;
+
+                using (sb.Scope())
+                using (lease.Scope(clearColor: Color.Transparent))
+                {
+                    sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullCounterClockwise);
+
+                    var viewport = Graphics.Device.Viewport.Bounds;
+                    var center = viewport.Center();
+
+                    if (phrase is not null)
+                    {
+                        sb.DrawPhrase(phrase, center, Color.White, 1f, size * 0.5f);
+                    }
+                    else
+                    {
+                        sb.DrawString(font, text, center, Color.White, 0f, size * 0.5f, 1f, SpriteEffects.None, 0f);
+                    }
+
+                    var ratio = Utils.Remap(popupText.framesSinceSpawn, 0f, 90, 0f, 1f);
+
+                    sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle(0, 0, (int)(viewport.Width * (1f - ratio)), viewport.Height), Color.White);
+
+                    sb.End();
+                }
+
+                var scale = popupText.scale;
+
+                if (phrase is not null)
+                {
+                    scale *= ELK_NAME_POPUP_SCALE;
+                }
+
+                var position = popupText.position - Main.screenPosition + (size * 0.5f);
+
+                var scaleRatio = popupText.scale / scaleTarget;
+
+                var shadowColor = Color.Black;
+
+                var interpolant = (popupText.color.A / (float)byte.MaxValue) * scaleRatio * popupText.alpha;
+                shadowColor.A = (byte)MathF.Lerp(60f, 127f, interpolant);
+
+                var backingColor = new Color(0, 0, 0, (byte)(interpolant * byte.MaxValue));
+                backingColor = Color.Lerp(backingColor, shadowColor, 0.5f);
+
+                for (var i = 0; i < 4; i++)
+                {
+                    var off = ChatManager.ShadowDirections[i];
+                    off *= scaleTarget * 2f;
+
+                    sb.Draw(lease.Target, position + off, null, backingColor, 0f, Origin.Center, scale, SpriteEffects.None, 0f);
+                    sb.Draw(lease.Target, position + off, null, shadowColor, 0f, Origin.Center, scale, SpriteEffects.None, 0f);
+                }
+
+                var color = popupText.color * scaleRatio * popupText.alpha;
+
+                // TODO: Account for PopupText.rotation
+                sb.Draw(lease.Target, position, null, color, 0f, Origin.Center, scale, SpriteEffects.None, 0f);
+
+                return true;
+            }
+        );
+        c.EmitBrtrue(contLoopTarget);
     }
 
     [OnUnload]
@@ -40,11 +159,11 @@ partial class ElkLangItemSets
         SaveNames();
     }
 
-    public static bool IsUnnamed(int type) => unnamed[type];
+    public static bool IsUnnamed(int type) => ItemID.Sets.Unnamed[type];
 
     public static void Name(int type)
     {
-        if (!unnamed[type]
+        if (!ItemID.Sets.Unnamed[type]
          && unnamed_prior_names.ContainsKey(type))
         {
             return;
@@ -64,9 +183,9 @@ partial class ElkLangItemSets
     [ModSystemHooks.ModifyGameTipVisibility]
     private static void ModifyGameTipVisibility(IReadOnlyList<GameTipData> gameTips)
     {
-        for (var i = 0; i < unnamed.Length; i++)
+        for (var i = 0; i < ItemID.Sets.Unnamed.Length; i++)
         {
-            if (!unnamed[i])
+            if (!ItemID.Sets.Unnamed[i])
             {
                 continue;
             }
@@ -125,7 +244,7 @@ partial class ElkLangItemSets
 
         static void MarkNamed(int type)
         {
-            unnamed[type] = false;
+            ItemID.Sets.Unnamed[type] = false;
         }
     }
 
@@ -135,9 +254,9 @@ partial class ElkLangItemSets
 
         var namedItems = new List<string>();
 
-        for (var i = 0; i < unnamed.Length; i++)
+        for (var i = 0; i < ItemID.Sets.Unnamed.Length; i++)
         {
-            if (unnamed[i]
+            if (ItemID.Sets.Unnamed[i]
              || !unnamed_prior_names.ContainsKey(i))
             {
                 return;

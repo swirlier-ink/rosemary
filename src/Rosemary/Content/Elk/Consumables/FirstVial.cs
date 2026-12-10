@@ -22,17 +22,17 @@ public sealed class FirstVial : ModItem, IViolentShimmerReactant
             new Color(179, 133, 255),
         ];
 
-        ItemID.Sets.UsesElkName[Type] = ItemID.Sets.UsesElkName[ItemID.TerraBlade] =
+        ItemID.Sets.UsesElkName[Type] =
             ElkLanguage.NewPhrase
                        .EyeUp
-                       .ConstellationA.UseHeight(9f).UseOffset(new Vector2(-20f, 0f))
-                       .IBeam.UseOffset(new Vector2(6f, 0f))
-                       .BranchRightC.UseOffset(new Vector2(4f, 4f))
-                       .Space.UseHeight(12f)
-                       .DotSmall.UseHeight(0f).UseOffset(new Vector2(18f, -4f))
-                       .RootsC.UseHeight(20f)
-                       .CurlB.UseHeight(15f)
-                       .LargeRightSpike.UseOffset(new Vector2(0, -13f))
+                       .ConstellationA .UseHeight(9f) .UseOffset(new Vector2(-20f, 0f))
+                       .IBeam                         .UseOffset(new Vector2(6f, 0f))
+                       .BranchRightC                  .UseOffset(new Vector2(4f, 4f))
+                       .Space          .UseHeight(12f)
+                       .DotSmall       .UseHeight(0f) .UseOffset(new Vector2(18f, -4f))
+                       .RootsC         .UseHeight(20f)
+                       .CurlB          .UseHeight(15f)
+                       .LargeRightSpike               .UseOffset(new Vector2(0, -13f))
                        .FullStop;
 
         ItemID.Sets.ViolentShimmerReaction[Type] = true;
@@ -51,8 +51,6 @@ public sealed class FirstVial : ModItem, IViolentShimmerReactant
         Item.rare = ItemRarityID.Purple;
 
         Item.value = Item.buyPrice(gold: 3);
-        // Item.buffType = ModContent.BuffType<InkDrugStatBuff>();
-        // Item.buffTime = 36000;
     }
 
     bool IViolentShimmerReactant.Ejection(WorldItem item, bool subSurface)

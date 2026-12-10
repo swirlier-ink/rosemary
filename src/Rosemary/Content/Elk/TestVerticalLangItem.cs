@@ -14,7 +14,7 @@ public sealed class TestVerticalLangItem : ModItem
 
     public override void SetStaticDefaults()
     {
-        ItemID.Sets.UsesElkName[Type] = ItemID.Sets.UsesElkName[ItemID.TerraBlade] =
+        ItemID.Sets.UsesElkName[Type] =
             ElkLanguage.NewPhrase
                        .CrownBLeft   .UseHeight(-12f)
                        .CrownBRight  .UseHeight(27f) .UseOffset(new Vector2(4f, -4f))

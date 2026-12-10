@@ -44,8 +44,8 @@ partial class ElkLangItemSets
         IL_Main.ReforgeItemInReforgeSlot += ReforgeItemInReforgeSlot_UsesElkName;
     }
 
-    private const float elk_name_tooltip_scale = 1f;
-    private const float elk_name_popup_scale = 1f;
+    public const float ELK_NAME_TOOLTIP_SCALE = 1f;
+    public const float ELK_NAME_POPUP_SCALE = 1f;
 
     private static void ReforgeItemInReforgeSlot_UsesElkName(ILContext il)
     {
@@ -74,14 +74,14 @@ partial class ElkLangItemSets
 
                 var item = Main.reforgeItem;
 
-                if (item is null || usesElkName[item.type] is not { } phrase)
+                if (item is null || ItemID.Sets.UsesElkName[item.type] is not { } phrase)
                 {
                     return false;
                 }
 
                 var player = Main.LocalPlayer;
 
-                var size = phrase.Measure(elk_name_popup_scale);
+                var size = phrase.Measure(ELK_NAME_POPUP_SCALE);
 
                 var offset = y_offset - (size.Y * 0.5f);
                 var position = player.MountedCenter + new Vector2(0f, offset * player.gravDir);
@@ -240,7 +240,7 @@ partial class ElkLangItemSets
             {
                 var item = popupText.Data?.Item;
 
-                return item is not null && usesElkName[item.type] is not null;
+                return item is not null && ItemID.Sets.UsesElkName[item.type] is not null;
             }
         );
         c.EmitStloc(isElkPhrasePopup);
@@ -433,7 +433,7 @@ partial class ElkLangItemSets
                 {
                     var item = popupText.Data?.Item;
 
-                    if (item is null || usesElkName[item.type] is not { } phrase)
+                    if (item is null || ItemID.Sets.UsesElkName[item.type] is not { } phrase)
                     {
                         return false;
                     }
@@ -449,7 +449,7 @@ partial class ElkLangItemSets
 
                     var scale = popupText.scale * 1.1f;
 
-                    var position = popupText.position - Main.screenPosition + (phraseSize * elk_name_popup_scale * 0.5f);
+                    var position = popupText.position - Main.screenPosition + (phraseSize * ELK_NAME_POPUP_SCALE * 0.5f);
 
                     var value = popupText.color;
                     value.Lightness = 1f - fade;
@@ -510,7 +510,7 @@ partial class ElkLangItemSets
             {
                 var item = popupText.Data?.Item;
 
-                if (item is null || usesElkName[item.type] is not { } phrase)
+                if (item is null || ItemID.Sets.UsesElkName[item.type] is not { } phrase)
                 {
                     return false;
                 }
@@ -549,11 +549,11 @@ partial class ElkLangItemSets
                     white = gradient;
                 }
 
-                var scale = elk_name_popup_scale * popupText.scale;
+                var scale = ELK_NAME_POPUP_SCALE * popupText.scale;
 
-                var position = popupText.position - Main.screenPosition + (size * elk_name_popup_scale * 0.5f);
+                var position = popupText.position - Main.screenPosition + (size * ELK_NAME_POPUP_SCALE * 0.5f);
 
-                // TODO: Maybe account for rotation? PopupText doesn't use it however so it should be fine.
+                // TODO: Account for PopupText.rotation
                 sb.DrawItemNamePhrase(phrase, item, position, gradient, white, outline, scale, prefixScale: 1.1f, origin: size * 0.5f);
 
                 return true;
@@ -584,12 +584,12 @@ partial class ElkLangItemSets
             c.EmitDelegate(
                 static (Vector2 size, Item item) =>
                 {
-                    if (usesElkName[item.type] is not { } phrase)
+                    if (ItemID.Sets.UsesElkName[item.type] is not { } phrase)
                     {
                         return size;
                     }
 
-                    return phrase.MeasureWithStack(elk_name_popup_scale, item.stack);
+                    return phrase.MeasureWithStack(ELK_NAME_POPUP_SCALE, item.stack);
                 }
             );
         }
@@ -628,7 +628,7 @@ partial class ElkLangItemSets
 
                 var item = popupText.Data?.Item;
 
-                if (item is null || usesElkName[item.type] is null)
+                if (item is null || ItemID.Sets.UsesElkName[item.type] is null)
                 {
                     return false;
                 }
@@ -677,12 +677,12 @@ partial class ElkLangItemSets
     {
         var item = self.Data?.Item;
 
-        if (item is null || usesElkName[item.type] is not { } phrase)
+        if (item is null || ItemID.Sets.UsesElkName[item.type] is not { } phrase)
         {
             return orig(self);
         }
 
-        return phrase.MeasureWithStack(elk_name_popup_scale, item.stack) * self.scale;
+        return phrase.MeasureWithStack(ELK_NAME_POPUP_SCALE, item.stack) * self.scale;
     }
 
     private static int NewText_UsesElkName_UpdatePopupTextItems(On_PopupText.orig_NewText_PopupTextContext_Item_Vector2_int_bool_bool orig, PopupTextContext context, Item newItem, Vector2 position, int stack, bool noStack, bool longText)
@@ -690,12 +690,12 @@ partial class ElkLangItemSets
         var index = orig(context, newItem, position, stack, noStack, longText);
 
         if (index <= -1
-         || usesElkName[newItem.type] is not { } phrase)
+         || ItemID.Sets.UsesElkName[newItem.type] is not { } phrase)
         {
             return index;
         }
 
-        PopupText.popupText[index].velocity.Y -= phrase.Measure(elk_name_popup_scale).Y * 0.1f;
+        PopupText.popupText[index].velocity.Y -= phrase.Measure(ELK_NAME_POPUP_SCALE).Y * 0.1f;
 
         return index;
     }
@@ -764,7 +764,7 @@ partial class ElkLangItemSets
 
                 var item = player.inventory[player.selectedItem];
 
-                if (usesElkName[item.type] is not { } phrase)
+                if (ItemID.Sets.UsesElkName[item.type] is not { } phrase)
                 {
                     return false;
                 }
@@ -773,7 +773,7 @@ partial class ElkLangItemSets
 
                 var hotbarShader = Assets.Elk.Language.HotbarGradient.CreateHotbarGradientShader();
 
-                var size = phrase.Measure(elk_name_tooltip_scale);
+                var size = phrase.Measure(ELK_NAME_TOOLTIP_SCALE);
 
                 var origin = new Vector2(size.X * 0.5f, 0f);
 
@@ -802,7 +802,7 @@ partial class ElkLangItemSets
                 {
                     var color = Color.White * multiplier;
 
-                    sb.DrawPhrase(phrase, position, color, elk_name_tooltip_scale, origin);
+                    sb.DrawPhrase(phrase, position, color, ELK_NAME_TOOLTIP_SCALE, origin);
                 }
                 sb.Restart(in ss);
 
@@ -875,12 +875,12 @@ partial class ElkLangItemSets
         c.EmitDelegate(
             static (ref Vector2 size) =>
             {
-                if (usesElkName[Main.HoverItem.type] is not { } phrase)
+                if (ItemID.Sets.UsesElkName[Main.HoverItem.type] is not { } phrase)
                 {
                     return;
                 }
 
-                var phraseSize = phrase.MeasureWithStack(elk_name_tooltip_scale, Main.HoverItem.stack);
+                var phraseSize = phrase.MeasureWithStack(ELK_NAME_TOOLTIP_SCALE, Main.HoverItem.stack);
 
                 size.X += phraseSize.X + 4f;
                 size.Y = MathF.Max(size.Y, phraseSize.Y);
@@ -891,7 +891,7 @@ partial class ElkLangItemSets
     [GlobalItemHooks.ModifyTooltips]
     private static void ModifyTooltips_UsesElkName(Item item, List<TooltipLine> tooltips)
     {
-        if (usesElkName[item.type] is null)
+        if (ItemID.Sets.UsesElkName[item.type] is null)
         {
             return;
         }
@@ -905,12 +905,12 @@ partial class ElkLangItemSets
     [GlobalItemHooks.PreDrawTooltip]
     private static bool PreDrawTooltip_UsesElkName(Item item, ReadOnlyCollection<TooltipLine> lines, ref int x, ref int y)
     {
-        if (usesElkName[item.type] is not { } phrase)
+        if (ItemID.Sets.UsesElkName[item.type] is not { } phrase)
         {
             return true;
         }
 
-        var size = phrase.MeasureWithStack(elk_name_tooltip_scale, item.stack);
+        var size = phrase.MeasureWithStack(ELK_NAME_TOOLTIP_SCALE, item.stack);
 
         usesElkNameTopLeft = new Vector2(x, y);
 
@@ -922,7 +922,7 @@ partial class ElkLangItemSets
     [GlobalItemHooks.PostDrawTooltip]
     private static void PostDrawTooltip_UsesElkName(Item item, ReadOnlyCollection<DrawableTooltipLine> lines)
     {
-        if (usesElkName[item.type] is not { } phrase)
+        if (ItemID.Sets.UsesElkName[item.type] is not { } phrase)
         {
             return;
         }
@@ -947,11 +947,11 @@ partial class ElkLangItemSets
                 return Vector2.Zero;
             }
 
-            return phrase.MeasureWithStack(elk_name_tooltip_scale, item.stack);
+            return phrase.MeasureWithStack(ELK_NAME_TOOLTIP_SCALE, item.stack);
         }
         public void Draw(SpriteBatch sb, Vector2 topLeft)
         {
-            if (usesElkName[item.type] is not { } phrase)
+            if (ItemID.Sets.UsesElkName[item.type] is not { } phrase)
             {
                 return;
             }
@@ -976,7 +976,7 @@ partial class ElkLangItemSets
 
         white.A = byte.MaxValue;
 
-        sb.DrawItemNamePhrase(phrase, item, position, gradient, white, Color.Black, elk_name_tooltip_scale, showPrefix: showPrefix);
+        sb.DrawItemNamePhrase(phrase, item, position, gradient, white, Color.Black, ELK_NAME_TOOLTIP_SCALE, showPrefix: showPrefix);
 
         return;
 
@@ -1137,7 +1137,7 @@ partial class ElkLangItemSets
 
     private static Vector2 MeasureWithStack(this ElkPhrase phrase, float scale, int stack)
     {
-        var size = phrase.Measure(elk_name_tooltip_scale);
+        var size = phrase.Measure(ELK_NAME_TOOLTIP_SCALE);
 
         if (stack <= 1)
         {
