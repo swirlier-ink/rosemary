@@ -41,8 +41,6 @@ file static class PopupTextDataBehavior
             ElkLangItemSets.Name(newItem.type);
         }
 
-        unnamed |= true;
-
         var index = orig(context, newItem, position, stack, noStack, longText);
 
         if (index == -1)
