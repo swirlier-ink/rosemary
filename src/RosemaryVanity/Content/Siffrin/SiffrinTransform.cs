@@ -162,11 +162,14 @@ public sealed class SiffrinTransform : ModItem
 
             rotationVelocity += MathF.Pow(MathF.Abs(Player.velocity.X) / 16f, 6) * 0.07f * MathF.Sign(Player.velocity.X);
 
-            var windInterpolator = MathF.Sin((float)Main.timeForVisualEffects * wind_freq);
-            windInterpolator += 1f;
-            windInterpolator *= 0.5f;
+            if (WorldGen.InAPlaceWithWind(Player.position, Player.width, Player.height))
+            {
+                var windInterpolator = MathF.Sin((float)Main.timeForVisualEffects * wind_freq);
+                windInterpolator += 1f;
+                windInterpolator *= 0.5f;
 
-            rotationVelocity += -Main.WindForVisuals * MathF.Lerp(0.002f, 0.0045f, windInterpolator);
+                rotationVelocity += -Main.WindForVisuals * MathF.Lerp(0.002f, 0.0045f, windInterpolator);
+            }
 
             var displacement = -Rotation;
 
