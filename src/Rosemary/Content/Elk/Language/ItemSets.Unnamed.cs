@@ -5,12 +5,14 @@ using Newtonsoft.Json.Linq;
 using ReLogic.Graphics;
 using Rosemary.Common;
 using Rosemary.Common.IO;
+using Rosemary.Core;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using Terraria;
 using Terraria.GameContent;
+using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -34,6 +36,22 @@ partial class ElkLangItemSets
         LoadNames();
 
         IL_PopupText.DrawItemTextPopups += DrawItemTextPopups_NameCreation;
+        On_PopupText.Update += Update_NameCreationParticles;
+    }
+
+    private static void Update_NameCreationParticles(On_PopupText.orig_Update orig, PopupText self, int whoAmI)
+    {
+        if (self.Data is not { Unnamed: true }
+         || self.framesSinceSpawn != 86)
+        {
+            orig(self, whoAmI);
+            return;
+        }
+
+        orig(self, whoAmI);
+
+        var hitbox = self.GetTextHitbox();
+
     }
 
     private static void DrawItemTextPopups_NameCreation(ILContext il)
@@ -65,7 +83,7 @@ partial class ElkLangItemSets
         c.EmitDelegate(
             static (PopupText popupText, float scaleTarget) =>
             {
-                if (popupText.Data is not {  } data) // Unnamed: true
+                if (popupText.Data is not { Unnamed: true } data)
                 {
                     return false;
                 }
@@ -90,27 +108,53 @@ partial class ElkLangItemSets
 
                 var sb = Main.spriteBatch;
 
+                var expandRatio = Utils.Remap(popupText.framesSinceSpawn, 10f, 35f, 0f, 1f);
+                var expand = MathF.Pow(expandRatio, 1.3f);
+
                 using (sb.Scope())
                 using (lease.Scope(clearColor: Color.Transparent))
                 {
-                    sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullCounterClockwise);
-
                     var viewport = Graphics.Device.Viewport.Bounds;
                     var center = viewport.Center();
 
-                    if (phrase is not null)
+                    if (expandRatio >= 1f)
                     {
-                        sb.DrawPhrase(phrase, center, Color.White, 1f, size * 0.5f);
+                        sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullCounterClockwise);
+                        {
+                            if (phrase is not null)
+                            {
+                                sb.DrawPhrase(phrase, center, Color.White, 1f, size * 0.5f);
+                            }
+                            else
+                            {
+                                sb.DrawString(font, text, center, Color.White, 0f, size * 0.5f, 1f, SpriteEffects.None, 0f);
+                            }
+                        }
+                        sb.End();
                     }
-                    else
+                    sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearWrap, DepthStencilState.None, RasterizerState.CullCounterClockwise);
                     {
-                        sb.DrawString(font, text, center, Color.White, 0f, size * 0.5f, 1f, SpriteEffects.None, 0f);
+                        var effect = Assets.Elk.Language.NameFormation.CreateNameFormationShader();
+
+                        var disintegrationRatio = Utils.Remap(popupText.framesSinceSpawn, 55f, 180f, 0f, 1f);
+
+                        var areaSize = size;
+                        areaSize.X *= expand;
+
+                        var area = Utils.CenteredRectangle(center, areaSize);
+
+                        if (phrase is null)
+                        {
+                            area.Height -= 4;
+                        }
+
+                        effect.Parameters.Threshold = disintegrationRatio;
+                        effect.Parameters.Source = area.Size();
+
+                        effect.Apply();
+
+                        sb.Draw(Assets.Noise.WebNoise.Asset.Value, area, Color.White);
                     }
-
-                    var ratio = Utils.Remap(popupText.framesSinceSpawn, 0f, 90, 0f, 1f);
-
-                    sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle(0, 0, (int)(viewport.Width * (1f - ratio)), viewport.Height), Color.White);
-
                     sb.End();
                 }
 
@@ -125,7 +169,14 @@ partial class ElkLangItemSets
 
                 var scaleRatio = popupText.scale / scaleTarget;
 
+                var color = popupText.color;
+
+                var shadowLight = color;
+                shadowLight.Hue += 0.2f;
+                shadowLight.A = 0;
+
                 var shadowColor = Color.Black;
+                shadowColor = Color.Lerp(shadowLight, shadowColor, expandRatio);
 
                 var interpolant = (popupText.color.A / (float)byte.MaxValue) * scaleRatio * popupText.alpha;
                 shadowColor.A = (byte)MathF.Lerp(60f, 127f, interpolant);
@@ -133,21 +184,50 @@ partial class ElkLangItemSets
                 var backingColor = new Color(0, 0, 0, (byte)(interpolant * byte.MaxValue));
                 backingColor = Color.Lerp(backingColor, shadowColor, 0.5f);
 
+                DrawSparkles();
+
+                var glowRatio = Utils.Remap(popupText.framesSinceSpawn, 5f, 220f, 0f, 1f);
+                color = Color.Lerp(Color.White, color, 1f - MathF.Pow(1f - glowRatio, 3f));
+
                 for (var i = 0; i < 4; i++)
                 {
                     var off = ChatManager.ShadowDirections[i];
                     off *= scaleTarget * 2f;
 
-                    sb.Draw(lease.Target, position + off, null, backingColor, 0f, Origin.Center, scale, SpriteEffects.None, 0f);
-                    sb.Draw(lease.Target, position + off, null, shadowColor, 0f, Origin.Center, scale, SpriteEffects.None, 0f);
+                    sb.Draw(lease.Target, position + off, null, backingColor, popupText.rotation, Origin.Center, scale, SpriteEffects.None, 0f);
+                    sb.Draw(lease.Target, position + off, null, shadowColor, popupText.rotation, Origin.Center, scale, SpriteEffects.None, 0f);
                 }
 
-                var color = popupText.color * scaleRatio * popupText.alpha;
-
-                // TODO: Account for PopupText.rotation
-                sb.Draw(lease.Target, position, null, color, 0f, Origin.Center, scale, SpriteEffects.None, 0f);
+                sb.Draw(lease.Target, position, null, color, popupText.rotation, Origin.Center, scale, SpriteEffects.None, 0f);
 
                 return true;
+
+                void DrawSparkles()
+                {
+                    var e98 = TextureAssets.Extra[ExtrasID.NinetyEight].Value;
+
+                    var white = Color.White;
+                    white.A = 0;
+
+                    var backing = color * scaleRatio * popupText.alpha;
+
+                    var sparkleScale = Utils.Remap(popupText.framesSinceSpawn, 5f, 40f, 0f, 1f);
+                    sparkleScale = MathF.Sin(sparkleScale * MathF.PI) * scale;
+                    sparkleScale = 1f - MathF.Pow(1f - sparkleScale, 2f);
+
+                    var off = size.X * scale * 0.5f * expand;
+
+                    var rotation = Main.GlobalTimeWrappedHourly;
+
+                    sb.Draw(e98, position + new Vector2(off, -4f), null, backing, rotation, Origin.Center, new Vector2(0.2f, 0.6f) * sparkleScale, SpriteEffects.None, 0f);
+                    sb.Draw(e98, position + new Vector2(-off, -4f), null, backing, rotation, Origin.Center, new Vector2(0.2f, 0.6f) * sparkleScale, SpriteEffects.None, 0f);
+
+                    sb.Draw(e98, position + new Vector2(off, -4f), null, backing, 0f, Origin.Center, new Vector2(0.6f, 1.5f) * sparkleScale, SpriteEffects.None, 0f);
+                    sb.Draw(e98, position + new Vector2(-off, -4f), null, backing, 0f, Origin.Center, new Vector2(0.6f, 1.5f) * sparkleScale, SpriteEffects.None, 0f);
+
+                    sb.Draw(e98, position + new Vector2(off, -4f), null, white, 0f, Origin.Center, new Vector2(0.3f, 1.2f) * sparkleScale, SpriteEffects.None, 0f);
+                    sb.Draw(e98, position + new Vector2(-off, -4f), null, white, 0f, Origin.Center, new Vector2(0.3f, 1.2f) * sparkleScale, SpriteEffects.None, 0f);
+                }
             }
         );
         c.EmitBrtrue(contLoopTarget);

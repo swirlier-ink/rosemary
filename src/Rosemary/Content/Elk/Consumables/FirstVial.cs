@@ -79,7 +79,7 @@ public sealed class FirstVial : ModItem, IViolentShimmerReactant
         if (subSurface)
         {
             item.SetDefaults(ModContent.ItemType<CrystallizedNought>());
-            item.stack = Rand.Next(2, 7);
+            item.stack = 1;
             item.shimmerWet = true;
             item.wet = true;
 

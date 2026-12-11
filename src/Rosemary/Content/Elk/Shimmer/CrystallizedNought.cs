@@ -39,13 +39,24 @@ public sealed class CrystallizedNought : ModItem
 
     private static readonly Vector2 star_bounds = new Vector2(1920, 1200);
 
+    private const float flicker_start_delay = 60f * 3.4f;
+
+    private static int flickerDelay;
+
     private static float flickerTimer;
+
+    private static void StartShimmerStare()
+    {
+        flickerDelay = 0;
+
+        flickerTimer += 0.01f;
+    }
 
     private static void UpdateStars_UpdateFlicker(On_Star.orig_UpdateStars orig)
     {
         orig();
 
-        if (flickerTimer <= 0f)
+        if (flickerTimer <= 0f || flickerDelay++ < flicker_start_delay)
         {
             return;
         }
@@ -141,9 +152,13 @@ public sealed class CrystallizedNought : ModItem
 
     public override void SetDefaults()
     {
+        Item.CloneDefaults(ItemID.FallenStar);
+
         Item.maxStack = Item.CommonMaxStack;
 
         Item.rare = ItemRarityID.Purple;
+
+        Item.ammo = AmmoID.None;
 
         Item.value = Item.buyPrice(gold: 3);
     }
@@ -193,7 +208,10 @@ public sealed class CrystallizedNought : ModItem
 
     public override bool OnPickup(WorldItem item, Player player)
     {
-        flickerTimer += 0.05f;
+        if (ElkLangItemSets.IsUnnamed(Type))
+        {
+            StartShimmerStare();
+        }
 
         return base.OnPickup(item, player);
     }
