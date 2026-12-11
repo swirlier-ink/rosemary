@@ -36,22 +36,6 @@ partial class ElkLangItemSets
         LoadNames();
 
         IL_PopupText.DrawItemTextPopups += DrawItemTextPopups_NameCreation;
-        On_PopupText.Update += Update_NameCreationParticles;
-    }
-
-    private static void Update_NameCreationParticles(On_PopupText.orig_Update orig, PopupText self, int whoAmI)
-    {
-        if (self.Data is not { Unnamed: true }
-         || self.framesSinceSpawn != 86)
-        {
-            orig(self, whoAmI);
-            return;
-        }
-
-        orig(self, whoAmI);
-
-        var hitbox = self.GetTextHitbox();
-
     }
 
     private static void DrawItemTextPopups_NameCreation(ILContext il)
