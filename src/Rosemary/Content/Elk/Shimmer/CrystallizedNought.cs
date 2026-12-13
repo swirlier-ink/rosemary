@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Rosemary.Common;
+using Rosemary.Content.Misc;
 using System;
 using Terraria;
 using Terraria.GameContent;
@@ -208,7 +209,7 @@ public sealed class CrystallizedNought : ModItem
 
     public override bool OnPickup(WorldItem item, Player player)
     {
-        if (ElkLangItemSets.IsUnnamed(Type))
+        if (ItemNaming.IsUnnamed(Type))
         {
             StartShimmerStare();
         }

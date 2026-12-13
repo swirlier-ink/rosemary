@@ -1,8 +1,8 @@
 ﻿using GoldMeridian.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Rosemary.Content.Elk;
+using Rosemary.Content.Misc;
 using Terraria;
-using Terraria.GameContent.UI;
 
 namespace Rosemary.Common;
 
@@ -11,7 +11,7 @@ internal sealed class PopupTextData
 {
     public required Item Item { get; set; }
 
-    // See: Elk/Language/ItemSets.Unnamed.cs
+    // See: Misc/ItemNaming.cs
     // Acts as an extra PopupTextContext value*
     public required bool Unnamed { get; set; }
 }
@@ -34,11 +34,11 @@ file static class PopupTextDataBehavior
 
     private static int NewText_CacheItem(On_PopupText.orig_NewText_PopupTextContext_Item_Vector2_int_bool_bool orig, PopupTextContext context, Item newItem, Vector2 position, int stack, bool noStack, bool longText)
     {
-        var unnamed = ElkLangItemSets.IsUnnamed(newItem.type);
+        var unnamed = ItemNaming.IsUnnamed(newItem.type);
 
         if (unnamed)
         {
-            ElkLangItemSets.Name(newItem.type);
+            ItemNaming.Name(newItem.type);
         }
 
         var index = orig(context, newItem, position, stack, noStack, longText);
