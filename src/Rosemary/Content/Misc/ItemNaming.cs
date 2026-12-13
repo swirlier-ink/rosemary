@@ -1,32 +1,53 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using MonoMod.Cil;
-using Newtonsoft.Json.Linq;
-using ReLogic.Graphics;
-using Rosemary.Common;
+﻿using MonoMod.Cil;
 using Rosemary.Common.IO;
-using Rosemary.Core;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Text;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Rosemary.Common;
+using Rosemary.Content.Elk;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using Terraria.UI.Chat;
 
-namespace Rosemary.Content.Elk;
+namespace Rosemary.Content.Misc;
 
-// Should be noted that this will NOT work with elklang named items, as they've already been "named."
-partial class ElkLangItemSets
+// Works* wit elklang item names, although, should not be used for them.
+public static class ItemNaming
 {
     public static string NamedItemsPath => Path.Combine(RosemaryIO.SavePath, "item_names.rsmry");
 
     private static readonly Dictionary<int, LocalizedText> unnamed_prior_names = [];
+
+    private static bool[] unnamed = [];
+
+    private static Mod Mod => ModContent.GetInstance<ModImpl>();
+
+    [ModSystemHooks.ResizeArrays]
+    private static void ResizeArrays()
+    {
+        unnamed = CreateSet(nameof(unnamed), false);
+
+        return;
+
+        static T[] CreateSet<T>(string name, T defaultState)
+        {
+            return ItemID.Sets.Factory.CreateNamedSet(Mod, name)
+                         .RegisterCustomSet(defaultState);
+        }
+    }
+
+    extension(ItemID.Sets)
+    {
+        public static bool[] Unnamed => unnamed;
+    }
 
     [OnLoad]
     private static void Load_Unnamed()
@@ -146,7 +167,7 @@ partial class ElkLangItemSets
 
                 if (phrase is not null)
                 {
-                    scale *= ELK_NAME_POPUP_SCALE;
+                    scale *= ElkLangItemSets.ELK_NAME_POPUP_SCALE;
                 }
 
                 var position = popupText.position - Main.screenPosition + (size * 0.5f);
