@@ -3,7 +3,9 @@ using Microsoft.Xna.Framework.Graphics;
 using Rosemary.Common;
 using Rosemary.Content.Misc;
 using System;
+using System.Collections.Generic;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -164,49 +166,6 @@ public sealed class CrystallizedNought : ModItem
         Item.value = Item.buyPrice(gold: 3);
     }
 
-    public override bool PreDrawInWorld(WorldItem item, SpriteBatch sb, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
-    {
-        Main.instance.DrawItem_GetBasics(item.inner, whoAmI, out var texture, out var frame, out _);
-
-        var origin = frame.Size() * 0.5f;
-
-        var off = new Vector2((item.width * 0.5f) - origin.X, item.height - frame.Height);
-
-        var position = (item.position + origin + off);
-
-        sb.Draw(texture, position - Main.screenPosition, frame, Color.Black, rotation, origin, scale, SpriteEffects.None, 0f);
-
-        var right = Lighting.GetSubLight(position + new Vector2(item.width * 0.5f, 0f));
-        var down = Lighting.GetSubLight(position + new Vector2(0f, item.height * 0.5f));
-        var diagRight = Lighting.GetSubLight(position + new Vector2(item.width, item.height * 0.5f));
-        var diagDown = Lighting.GetSubLight(position + new Vector2(item.width * 0.5f, item.height));
-
-        var lightDirection = new Vector2(Sum(diagRight) - Sum(down), Sum(diagDown) - Sum(right));
-
-        lightDirection = lightDirection.RotatedBy(-rotation);
-        lightDirection.Y -= 0.15f;
-
-        lightDirection = lightDirection.Normalized;
-
-        var redColor = Color.White * (Vector2.Dot(Vector2.UnitX, lightDirection) + 0.25f);
-        var greenColor = Color.White * (Vector2.Dot(-Vector2.UnitX, lightDirection) + 0.1f);
-        var blueColor = Color.White * (Vector2.Dot(-Vector2.UnitY, lightDirection) + 0.4f);
-        redColor.A = 0;
-        greenColor.A = 0;
-        blueColor.A = 0;
-
-        sb.Draw(texture, position - Main.screenPosition, texture.Frame(1, 4, 0, 1), redColor, rotation, origin, scale, SpriteEffects.None, 0f);
-        sb.Draw(texture, position - Main.screenPosition, texture.Frame(1, 4, 0, 2), greenColor, rotation, origin, scale, SpriteEffects.None, 0f);
-        sb.Draw(texture, position - Main.screenPosition, texture.Frame(1, 4, 0, 3), blueColor, rotation, origin, scale, SpriteEffects.None, 0f);
-
-        return false;
-
-        static float Sum(Vector3 vector)
-        {
-            return vector.X + vector.Y + vector.Z;
-        }
-    }
-
     public override bool OnPickup(WorldItem item, Player player)
     {
         if (ItemNaming.IsUnnamed(Type))
@@ -217,15 +176,111 @@ public sealed class CrystallizedNought : ModItem
         return base.OnPickup(item, player);
     }
 
+    [GlobalItemHooks.PostModifyItemDraw]
+    private static void PostModifyItemDraw(Item item, ref PlayerDrawSet drawInfo, DrawData drawData, DrawData? coloredDrawData, [OriginalName("glowmaskDrawData")] DrawData? glowMaskDrawData)
+    {
+        if (item.type != ModContent.ItemType<CrystallizedNought>())
+        {
+            return;
+        }
+
+        var worldPosition = drawData.position - (drawData.origin * drawData.scale);
+        worldPosition += Main.screenPosition;
+
+        Main.NewText(worldPosition);
+
+        var frame = drawData.sourceRect ?? drawData.texture.Bounds;
+
+        var lightDirection = GetWorldLightDirection(worldPosition, frame.Size() * drawData.scale, drawData.rotation);
+
+        var data = GetDrawData(lightDirection, drawData.texture, drawData.position, frame, drawData.rotation, drawData.origin, drawData.scale, drawData.effect);
+
+        drawInfo.DrawDataCache.AddRange(data);
+    }
+
+    public override bool PreDrawInWorld(WorldItem item, SpriteBatch sb, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
+    {
+        Main.instance.DrawItem_GetBasics(item.inner, whoAmI, out var texture, out var frame, out _);
+
+        var origin = frame.Size() * 0.5f;
+
+        var off = new Vector2((item.width * 0.5f) - origin.X, item.height - frame.Height);
+
+        var position = (item.position + origin + off);
+
+        var lightDirection = GetWorldLightDirection(position, item.Size * scale, rotation);
+
+        var data = GetDrawData(lightDirection, texture, position - Main.screenPosition, frame, rotation, origin, new Vector2(scale), SpriteEffects.None);
+
+        foreach (var d in data)
+        {
+            d.Draw(sb);
+        }
+
+        return false;
+    }
+
+    private static Vector2 GetWorldLightDirection(Vector2 position, Vector2 size, float rotation)
+    {
+        var right = Lighting.GetSubLight(position + new Vector2(size.X * 0.5f, 0f));
+        var down = Lighting.GetSubLight(position + new Vector2(0f, size.Y * 0.5f));
+        var diagRight = Lighting.GetSubLight(position + new Vector2(size.X, size.Y * 0.5f));
+        var diagDown = Lighting.GetSubLight(position + new Vector2(size.X * 0.5f, size.Y));
+
+        var lightDirection = new Vector2(Sum(diagRight) - Sum(down), Sum(diagDown) - Sum(right));
+
+        lightDirection = lightDirection.RotatedBy(-rotation);
+        lightDirection.Y -= 0.15f;
+
+        return lightDirection;
+
+        static float Sum(Vector3 vector)
+        {
+            return vector.X + vector.Y + vector.Z;
+        }
+    }
+
     public override bool PreDrawInInventory(SpriteBatch sb, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
     {
         var texture = TextureAssets.Item[Type].Value;
 
-        sb.Draw(texture, position, frame, Color.Black, 0f, origin, scale, SpriteEffects.None, 0f);
-
         var lightDirection = new Vector2(Main.screenWidth * 0.3f, 0f) - position;
 
+        var data = GetDrawData(lightDirection, texture, position, frame, 0f, origin, new Vector2(scale), SpriteEffects.None, true);
+
+        foreach (var d in data)
+        {
+            d.Draw(sb);
+        }
+
+        return false;
+    }
+
+    private static List<DrawData> GetDrawData(
+        Vector2 lightDirection,
+        Texture2D texture,
+        Vector2 position,
+        Rectangle frame,
+        float rotation,
+        Vector2 origin,
+        Vector2 size,
+        SpriteEffects effects,
+        bool drawWhite = false
+    )
+    {
+        var data = new List<DrawData>();
+
         lightDirection = lightDirection.Normalized;
+
+        if (effects.HasFlag(SpriteEffects.FlipVertically))
+        {
+            lightDirection.Y *= -1;
+        }
+
+        if (effects.HasFlag(SpriteEffects.FlipHorizontally))
+        {
+            lightDirection.X *= -1;
+        }
 
         var redColor = Color.White * (Vector2.Dot(Vector2.UnitX, lightDirection) + 0.25f);
         var greenColor = Color.White * (Vector2.Dot(-Vector2.UnitX, lightDirection) + 0.1f);
@@ -234,12 +289,17 @@ public sealed class CrystallizedNought : ModItem
         greenColor.A = 0;
         blueColor.A = 0;
 
-        sb.Draw(texture, position, texture.Frame(1, 4, 0, 1), redColor, 0f, origin, scale, SpriteEffects.None, 0f);
-        sb.Draw(texture, position, texture.Frame(1, 4, 0, 2), greenColor, 0f, origin, scale, SpriteEffects.None, 0f);
-        sb.Draw(texture, position, texture.Frame(1, 4, 0, 3), blueColor, 0f, origin, scale, SpriteEffects.None, 0f);
+        data.Add(new DrawData(texture, position, frame, Color.Black, rotation, origin, size, effects));
 
-        sb.Draw(texture, position, frame, Color.White * 0.4f, 0f, origin, scale, SpriteEffects.None, 0f);
+        data.Add(new DrawData(texture, position, texture.Frame(1, 4, 0, 1), redColor, rotation, origin, size, effects));
+        data.Add(new DrawData(texture, position, texture.Frame(1, 4, 0, 2), greenColor, rotation, origin, size, effects));
+        data.Add(new DrawData(texture, position, texture.Frame(1, 4, 0, 3), blueColor, rotation, origin, size, effects));
 
-        return false;
-    }
+        if (drawWhite)
+        {
+            data.Add(new DrawData(texture, position, frame, Color.White * 0.4f, rotation, origin, size, effects));
+        }
+
+        return data;
+    } 
 }

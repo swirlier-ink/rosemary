@@ -50,7 +50,6 @@ public class PolaroidCamera : ModItem, IPolaroidCamera
 
     public override void SetDefaults()
     {
-
         Item.value = Item.buyPrice(0, 10);
 
         Item.useTime = use_time;
