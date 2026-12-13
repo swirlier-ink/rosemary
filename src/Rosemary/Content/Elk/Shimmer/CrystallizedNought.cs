@@ -187,8 +187,6 @@ public sealed class CrystallizedNought : ModItem
         var worldPosition = drawData.position - (drawData.origin * drawData.scale);
         worldPosition += Main.screenPosition;
 
-        Main.NewText(worldPosition);
-
         var frame = drawData.sourceRect ?? drawData.texture.Bounds;
 
         var lightDirection = GetWorldLightDirection(worldPosition, frame.Size() * drawData.scale, drawData.rotation);
