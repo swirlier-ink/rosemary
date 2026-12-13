@@ -54,8 +54,6 @@ public static class ItemNaming
     {
         using var _ = ModLoader.LoadingSubText("Item names...?");
 
-        LoadNames();
-
         IL_PopupText.DrawItemTextPopups += DrawItemTextPopups_NameCreation;
     }
 
@@ -238,8 +236,14 @@ public static class ItemNaming
         c.EmitBrtrue(contLoopTarget);
     }
 
+    [ModSystemHooks.PostSetupContent]
+    private static void PostSetupContent()
+    {
+        LoadNames();
+    }
+
     [OnUnload]
-    private static void Unload_Unnamed()
+    private static void Unload()
     {
         SaveNames();
     }
@@ -344,7 +348,7 @@ public static class ItemNaming
             if (ItemID.Sets.Unnamed[i]
              || !unnamed_prior_names.ContainsKey(i))
             {
-                return;
+                continue;
             }
 
             if (ItemLoader.GetItem(i) is { } modItem)
