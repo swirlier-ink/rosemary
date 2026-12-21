@@ -13,8 +13,7 @@
       "workingDirectory": "$(tMLSteamPath)"
     },
     "Terraria Client (D3D11)": {
-      "commandName": "Executable",
-      "executablePath": "$(DotNetName)",
+      "commandName": "Project",
       "commandLineArgs": "exec --runtimeconfig \"$(tMLSteamPath)$(tMLName).runtimeconfig.json\" Tomat.TML.ClientBootstrap.dll --working-directory \"$(tMLSteamPath).\" --binary \"$(tMLPath)\" --mode client --mod $(AssemblyName) --sdk-natives-directory \"$(TmlBuildNativeRoot).\" --tml-build-version $(TmlBuildSdkVersion) --tml-version $(TmlVersion) --tml-version-resolved $(TmlVersionResolved) --plugin-manifest \"$(TargetDir)$(MSBuildProjectName).tmlplugins\" --plugin-ids-file \"$(TargetDir)$(MSBuildProjectName).tmlpluginids\" -- /gldevice:D3D11",
       "workingDirectory": "$(TmlBuildBootstrapRoot)"
     },
