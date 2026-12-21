@@ -61,13 +61,15 @@ public sealed partial class InkPhasing : ModPlayer
         {
             var effect = Assets.Elk.InkPhasingTile.CreateInkPhasingTileShader();
 
-            effect.Parameters.Source = device.Viewport.Bounds.Size();
+            var dest = device.Viewport.Bounds;
+
+            effect.Parameters.Source = dest.Size();
             effect.Parameters.PlayerCenter = Main.LocalPlayer.Center - Main.screenPosition;
             effect.Parameters.InnerColor = Color.White.ToVector4();
 
             effect.Apply();
 
-            sb.Draw(lease.Target, device.Viewport.Bounds, Color.White);
+            sb.Draw(lease.Target, dest, Color.White);
         }
         sb.End();
 
