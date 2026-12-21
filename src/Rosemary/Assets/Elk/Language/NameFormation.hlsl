@@ -6,8 +6,6 @@ float2 Source;
 float Threshold;
 float2 Offset;
 
-TEXTURE_SIZE(TextureSize, 0)
-
 float4 NameFormationShaderFragment(float2 uv : TEXCOORD0, float4 baseColor : COLOR0) : COLOR0
 {
     uv.x *= Source.y / Source.x;
@@ -16,7 +14,7 @@ float4 NameFormationShaderFragment(float2 uv : TEXCOORD0, float4 baseColor : COL
 
     bool center = tex2D(NoiseTexture, uv).r >= Threshold;
     
-    float2 pixel = 2 / TextureSize;
+    float2 pixel = 2 / Source;
     
     float4 step = float4(pixel, -pixel.y, 0);
     
