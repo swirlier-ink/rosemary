@@ -1,8 +1,5 @@
 ﻿<Project Sdk="Tomat.Terraria.ModLoader.Sdk">
 
-    <!-- ProjectBuild -->
-    <Import Project="ProjectBuild.targets" />
-
     <!-- Daybreak -->
     <ItemGroup>
         <ProjectReference Include="..\daybreak-mod\src\Daybreak\Daybreak.csproj" />
@@ -11,11 +8,6 @@
 
     <!-- Source Generators -->
     <Import Project="..\generators\ElkLanguageReferences.targets" />
-
-    <!-- Bootstrap Plugins -->
-    <ItemGroup>
-        <TmlBootstrapPluginProject Include="..\bootstrap-plugins\HotReloadActions\HotReloadActions.csproj"/>
-    </ItemGroup>
 
     <!-- KeyGen -->
     <ItemGroup>

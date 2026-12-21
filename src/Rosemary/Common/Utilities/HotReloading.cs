@@ -1,20 +1,18 @@
 ﻿using System;
 using System.Linq;
-using System.Reflection;
 using Microsoft.Xna.Framework;
 using MonoMod.RuntimeDetour;
 using MonoMod.RuntimeDetour.HookGen;
 using Terraria;
 using Terraria.ModLoader;
 
-#if PROJECT_BUILD && DEBUG
+#if DEBUG
 [assembly: System.Reflection.Metadata.MetadataUpdateHandler(typeof(Rosemary.Common.HotReloading))]
 
 namespace Rosemary.Common;
 
 file static class HotReloading
 {
-#region Nasty Boilerplate
     public static void UpdateApplication(Type[]? updatedTypes)
     {
         if (updatedTypes is null)
@@ -27,42 +25,10 @@ file static class HotReloading
             return;
         }
 
-        // Because ProjectBuild is mega cursed we have to load the 'alternate' copy of our assembly from tMod.
-        if (!ModLoader.TryGetMod(nameof(Rosemary), out var mod))
-        {
-            return;
-        }
-
-        var assembly = mod.Code;
-
-        var invokeOnHotReloadInfo =
-            assembly.GetType(typeof(HotReloading).FullName!)?
-                    .GetMethod(
-                         nameof(InvokeOnHotReload),
-                         BindingFlags.Static | BindingFlags.NonPublic
-                     );
-
-        for (var i = 0; i < updatedTypes.Length; i++)
-        {
-            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-            if (updatedTypes[i] is null)
-            {
-                return;
-            }
-
-            updatedTypes[i] = assembly.GetType(updatedTypes[i].FullName!)!;
-        }
-
-        invokeOnHotReloadInfo?.Invoke(null, [updatedTypes]);
+        OnHotReload?.Invoke(updatedTypes);
     }
 
     private static event Action<Type[]>? OnHotReload; 
-
-    private static void InvokeOnHotReload(Type[] types)
-    {
-        OnHotReload?.Invoke(types);
-    }
-#endregion
 
     [OnLoad]
     private static void Load()

@@ -1,8 +1,5 @@
 ﻿<Project Sdk="Tomat.Terraria.ModLoader.Sdk">
 
-    <!-- ProjectBuild -->
-    <Import Project="ProjectBuild.targets" />
-
     <!-- Daybreak -->
     <ItemGroup>
         <ProjectReference Include="..\daybreak-mod\src\Daybreak\Daybreak.csproj" />
@@ -22,6 +19,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <TmlVersion>dev</TmlVersion>
         <RootNamespace>Rosemary.Vanity</RootNamespace>
+        <RunCommand>dotnet</RunCommand>
     </PropertyGroup>
 
     <!-- Publicizer -->
