@@ -32,4 +32,8 @@
         <Project Path="generators/ElkLanguageAtlas/ElkLanguageAtlas.csproj" />
         <Project Path="generators/ElkLanguageReferences/ElkLanguageReferences.csproj" />
     </Folder>
+
+    <Folder Name="/bootstrap-plugins/">
+        <Project Path="bootstrap-plugins/HotReloadActions/HotReloadActions.csproj" />
+    </Folder>
 </Solution>

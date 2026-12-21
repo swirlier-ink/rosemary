@@ -12,6 +12,11 @@
     <!-- Source Generators -->
     <Import Project="..\generators\ElkLanguageReferences.targets" />
 
+    <!-- Bootstrap Plugins -->
+    <ItemGroup>
+        <TmlBootstrapPluginProject Include="..\bootstrap-plugins\HotReloadActions\HotReloadActions.csproj"/>
+    </ItemGroup>
+
     <!-- KeyGen -->
     <ItemGroup>
         <PackageReference Include="GoldMeridian.KeyGen" Version="1.0.1" PrivateAssets="All" ReferenceOutputAssembly="false" OutputItemType="Analyzer" />

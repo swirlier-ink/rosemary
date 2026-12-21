@@ -1,0 +1,13 @@
+﻿<Project Sdk="Tomat.Terraria.ModLoader.Sdk">
+
+    <PropertyGroup>
+        <TmlVersion>dev</TmlVersion>
+        <TmlBuildBootstrapPlugin>true</TmlBuildBootstrapPlugin>
+        <RootNamespace>Bootstrap.HotReloadActions</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <TmlBuildBootstrapPlugins Include="zoey.hotreloadactions"/>
+    </ItemGroup>
+
+</Project>
