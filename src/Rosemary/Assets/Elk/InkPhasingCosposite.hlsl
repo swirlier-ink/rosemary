@@ -11,6 +11,10 @@ float Zoom;
 float4 InnerColor;
 float4 OuterColor;
 
+float4 SolidColor;
+
+float Distance;
+
 VIEWPORT_SIZE(ScreenSize)
 
 float Map(float value, float start1, float stop1, float start2, float stop2)
@@ -19,17 +23,19 @@ float Map(float value, float start1, float stop1, float start2, float stop2)
     return start2 + (stop2 - start2) * ((value - start1) / (stop1 - start1));
 }
 
-float4 InkPhasingTileFragment(float2 uv : TEXCOORD0, float2 svPos : SV_POSITION) : COLOR0
+float4 InkPhasingCospositeFragment(float2 uv : TEXCOORD0, float2 svPos : SV_POSITION) : COLOR0
 {
     float4 tile = tex2D(Tiles, uv);
+    
+    float2 originalUv = tile.xy * ScreenSize;
     
     float2 pixel = 2 / Source;
     
     float4 step = float4(pixel, -pixel.y, 0);
     
-    float dist = length((svPos / 2500) - (PlayerCenter / 2500)) * 2 * Zoom;
+    float dist = length((originalUv / Distance) - (PlayerCenter / Distance)) * 2 * Zoom;
     
-    float threshold = 0.04; // saturate((dist * 0.5f)) + 0.001;
+    float threshold = 0.5; // saturate((dist * 0.5f)) + 0.001;
     
     bool center = tile.a < threshold;
     
@@ -41,7 +47,7 @@ float4 InkPhasingTileFragment(float2 uv : TEXCOORD0, float2 svPos : SV_POSITION)
     
     float edge = !center * (left + right + up + down);
     
-    float4 base = float4(OuterColor.xyz * 0.06, 1); // * !center;
+    float4 base = float4(SolidColor.rgb * Map(tile.z, 0, 1, 0.6, 2), 1);
     
     float interpolator = saturate(1 - pow(dist * 2, 1.3));
     
@@ -52,7 +58,7 @@ float4 InkPhasingTileFragment(float2 uv : TEXCOORD0, float2 svPos : SV_POSITION)
 }
 
 BEGIN_TECHNIQUE(Technique1)
-    BEGIN_PASS(InkPhasingTileShader)        
-        PIXEL_SHADER(compile ps_3_0 InkPhasingTileFragment())         
+    BEGIN_PASS(InkPhasingCospositeShader)         
+        PIXEL_SHADER(compile ps_3_0 InkPhasingCospositeFragment())          
     END_PASS
 END_TECHNIQUE

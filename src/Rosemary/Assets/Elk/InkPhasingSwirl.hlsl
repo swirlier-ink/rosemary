@@ -11,6 +11,8 @@ float Time;
 
 float2 WorldPosition;
 
+float Distance;
+
 #define COUNT (6.0)
 
 VIEWPORT_SIZE(ScreenSize)
@@ -42,7 +44,7 @@ float noise3(float3 x)
 
 float Noise(float2 uv)
 {
-    return (noise3(float3(uv, Time * 0.1)) + noise3(float3(uv + 11.3, Time * 0.4145))) * 0.5;
+    return (noise3(float3(uv, Time * 0.1198)) + noise3(float3(uv + 11.3, -Time * 0.4145))) * 0.5;
 }
 
 // Based on https://www.shadertoy.com/view/ldsyD7
@@ -59,19 +61,20 @@ float4 InkPhasingSwirlFragment(float2 uv : TEXCOORD0, float2 svPos : SV_POSITION
     
     float2 world = WorldPosition / (Scale * minRes);
     
-    float dist = length((svPos / 1100) - (PlayerCenter / 1100)) * 2;
+    float dist = length((svPos / Distance) - (PlayerCenter / Distance)) * 2;
     
     dist = saturate(pow(dist, 2));
     
     float4 accumulated = 0;
-    
     float2 d = 0;
+    float2 curUv = 0;
+    float t = 0;
     
     for (float i = 0; i < 1; i += step)
     {
         float2 noiseUv = (p + world) * 2;
     
-        float t = Noise(noiseUv);
+        t = Noise(noiseUv);
     	
         d = float2(
         	t - Noise(noiseUv - float2(1, 0) / Scale / minRes),
@@ -82,8 +85,13 @@ float4 InkPhasingSwirlFragment(float2 uv : TEXCOORD0, float2 svPos : SV_POSITION
         
         p -= d * Intensity * dist;
         
-        accumulated += step * tex2D(Texture, ToUv(p * Scale * minRes));
+        curUv = ToUv(p * Scale * minRes);
+        
+        accumulated += step * tex2D(Texture, curUv);
     }
+    
+    accumulated.xy = curUv;
+    accumulated.z = tex2D(Texture, curUv).a;
     
     return accumulated;
 }
