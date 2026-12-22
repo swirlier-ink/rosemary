@@ -59,7 +59,7 @@ float4 InkPhasingSwirlFragment(float2 uv : TEXCOORD0, float2 svPos : SV_POSITION
     
     float2 world = WorldPosition / (Scale * minRes);
     
-    float dist = length((svPos / ScreenSize) - (PlayerCenter / ScreenSize)) * 2;
+    float dist = length((svPos / 1100) - (PlayerCenter / 1100)) * 2;
     
     dist = saturate(pow(dist, 2));
     
@@ -84,7 +84,7 @@ float4 InkPhasingSwirlFragment(float2 uv : TEXCOORD0, float2 svPos : SV_POSITION
         
         accumulated += step * tex2D(Texture, ToUv(p * Scale * minRes));
     }
-
+    
     return accumulated;
 }
 

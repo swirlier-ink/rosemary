@@ -1,6 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Rosemary.Common;
 using Terraria;
+using Terraria.Graphics;
 using Terraria.Graphics.Effects;
 using Terraria.ModLoader;
 
@@ -27,7 +29,7 @@ public sealed partial class InkPhasing : ModPlayer
         }
         sb.End();
 
-        using var lease = ScreenspaceTargetProvider.Shared.Create(device, (w, h) => (w / 2, h / 2));
+        using var lease = ScreenspaceTargetProvider.Shared.Create(device);
 
         using (lease.Scope(clearColor: Color.Transparent))
         {
@@ -38,16 +40,13 @@ public sealed partial class InkPhasing : ModPlayer
                 var position = Main.tileTarget.Position - Main.screenPosition;
                 var size = Main.tileTarget.Texture.Size();
 
-                position *= 0.5f;
-                size *= 0.5f;
-
                 var dest = new Rectangle((int)position.X, (int)position.Y, (int)size.X, (int)size.Y);
 
                 effect.Parameters.Source = new Vector4(position.X, position.Y, size.X, size.Y);
-                effect.Parameters.PlayerCenter = (Main.LocalPlayer.Center - Main.screenPosition) * 0.5f;
+                effect.Parameters.PlayerCenter = (Main.LocalPlayer.Center - Main.screenPosition);
                 effect.Parameters.Scale = 0.23f;
-                effect.Parameters.Intensity = 40f;
-                effect.Parameters.WorldPosition = Main.screenPosition * 0.5f;
+                effect.Parameters.Intensity = 70f;
+                effect.Parameters.WorldPosition = Main.screenPosition;
                 effect.Parameters.Time = Main.GlobalTimeWrappedHourly;
 
                 effect.Apply();
@@ -55,6 +54,13 @@ public sealed partial class InkPhasing : ModPlayer
                 sb.Draw(Main.tileTarget.Texture, dest, Color.White);
             }
             sb.End();
+
+            var prior = Main.Rasterizer;
+            Main.Rasterizer = RasterizerState.CullCounterClockwise;
+            {
+                Main.PlayerRenderer.DrawPlayers(Main.Camera, [Main.LocalPlayer]);
+            }
+            Main.Rasterizer = prior;
         }
 
         sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, Main.Rasterizer, null, Main.Transform);
@@ -65,7 +71,9 @@ public sealed partial class InkPhasing : ModPlayer
 
             effect.Parameters.Source = dest.Size();
             effect.Parameters.PlayerCenter = Main.LocalPlayer.Center - Main.screenPosition;
-            effect.Parameters.InnerColor = Color.White.ToVector4();
+            effect.Parameters.InnerColor = new Color(255, 11, 255).ToVector4();
+            effect.Parameters.OuterColor = new Color(20, 4, 251).ToVector4();
+            effect.Parameters.Zoom = 1f / Main.GameZoomTarget;
 
             effect.Apply();
 
