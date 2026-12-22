@@ -5,12 +5,6 @@
       "commandLineArgs": "--working-directory \"$(tMLSteamPath).\" --binary \"$(tMLPath)\" --mode client --mod $(AssemblyName) --sdk-natives-directory \"$(TmlBuildNativeRoot).\" --tml-build-version $(TmlBuildSdkVersion) --tml-version $(TmlVersion) --tml-version-resolved $(TmlVersionResolved) --plugin-manifest \"$(TargetDir)$(MSBuildProjectName).tmlplugins\" --plugin-ids-file \"$(TargetDir)$(MSBuildProjectName).tmlpluginids\"",
       "workingDirectory": "$(TmlBuildBootstrapRoot)"
     },
-    "Terraria Client (HotReload)": {
-      "commandName": "Project",
-      "executablePath": "$(DotNetName)",
-      "commandLineArgs": "exec --runtimeconfig \"$(tMLSteamPath)$(tMLName).runtimeconfig.json\" Tomat.TML.ClientBootstrap.dll --working-directory \"$(tMLSteamPath).\" --binary \"$(tMLPath)\" --mode client --mod $(AssemblyName) --sdk-natives-directory \"$(TmlBuildNativeRoot).\" --tml-build-version $(TmlBuildSdkVersion) --tml-version $(TmlVersion) --tml-version-resolved $(TmlVersionResolved) --plugin-manifest \"$(TargetDir)$(MSBuildProjectName).tmlplugins\" --plugin-ids-file \"$(TargetDir)$(MSBuildProjectName).tmlpluginids\"",
-      "workingDirectory": "$(TmlBuildBootstrapRoot)"
-    },
     "Terraria Client (Standard)": {
       "commandName": "Executable",
       "executablePath": "$(DotNetName)",
@@ -18,11 +12,6 @@
       "workingDirectory": "$(tMLSteamPath)"
     },
     "Terraria Client (D3D11)": {
-      "commandName": "Executable",
-      "commandLineArgs": "exec --runtimeconfig \"$(tMLSteamPath)$(tMLName).runtimeconfig.json\" Tomat.TML.ClientBootstrap.dll --working-directory \"$(tMLSteamPath).\" --binary \"$(tMLPath)\" --mode client --mod $(AssemblyName) --sdk-natives-directory \"$(TmlBuildNativeRoot).\" --tml-build-version $(TmlBuildSdkVersion) --tml-version $(TmlVersion) --tml-version-resolved $(TmlVersionResolved) --plugin-manifest \"$(TargetDir)$(MSBuildProjectName).tmlplugins\" --plugin-ids-file \"$(TargetDir)$(MSBuildProjectName).tmlpluginids\" -- /gldevice:D3D11",
-      "workingDirectory": "$(TmlBuildBootstrapRoot)"
-    },
-    "Terraria Client (D3D11, HotReload)": {
       "commandName": "Project",
       "commandLineArgs": "--working-directory \"$(tMLSteamPath).\" --binary \"$(tMLPath)\" --mode client --mod $(AssemblyName) --sdk-natives-directory \"$(TmlBuildNativeRoot).\" --tml-build-version $(TmlBuildSdkVersion) --tml-version $(TmlVersion) --tml-version-resolved $(TmlVersionResolved) --plugin-manifest \"$(TargetDir)$(MSBuildProjectName).tmlplugins\" --plugin-ids-file \"$(TargetDir)$(MSBuildProjectName).tmlpluginids\" -- /gldevice:D3D11",
       "workingDirectory": "$(TmlBuildBootstrapRoot)"
