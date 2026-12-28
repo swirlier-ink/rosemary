@@ -114,13 +114,13 @@ partial class InkPhasing
     {
         sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullCounterClockwise);
         {
-            //sb.Draw(Main.wallTarget.Texture, Main.wallTarget.Position - Main.screenPosition, Color.White * 0.45f);
+            sb.Draw(Main.wallTarget.Texture, Main.wallTarget.Position - Main.screenPosition, Color.White * 0.45f);
 
-            //sb.Draw(Main.tile2Target.Texture, Main.tile2Target.Position - Main.screenPosition, Color.White * 0.2f);
-            //sb.Draw(SceneTargets.NonSolidTileEntities, Vector2.Zero, Color.White * 0.2f);
+            sb.Draw(Main.tile2Target.Texture, Main.tile2Target.Position - Main.screenPosition, Color.White * 0.2f);
+            sb.Draw(SceneTargets.NonSolidTileEntities, Vector2.Zero, Color.White * 0.2f);
 
-            //sb.Draw(Main.tileTarget.Texture, Main.tileTarget.Position - Main.screenPosition, Color.White);
-            //sb.Draw(Main.waterTarget.Texture, Main.waterTarget.Position - Main.screenPosition, Color.White);
+            sb.Draw(Main.tileTarget.Texture, Main.tileTarget.Position - Main.screenPosition, Color.White);
+            sb.Draw(Main.waterTarget.Texture, Main.waterTarget.Position - Main.screenPosition, Color.White);
         }
         sb.End();
 
