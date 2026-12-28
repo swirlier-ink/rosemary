@@ -1,4 +1,5 @@
 ﻿#include "../common.h"
+#include "../colors.h"
 
 sampler2D Texture : register(s0);
 
@@ -91,7 +92,7 @@ float4 InkPhasingSwirlFragment(float2 uv : TEXCOORD0, float2 svPos : SV_POSITION
     }
     
     accumulated.xy = curUv;
-    accumulated.z = tex2D(Texture, curUv).a;
+    accumulated.z = RGBToHSL(tex2D(Texture, curUv).rgb).z;
     
     return accumulated;
 }

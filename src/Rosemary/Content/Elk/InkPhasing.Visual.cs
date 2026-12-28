@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Linq;
 using Rosemary.Core;
 using Terraria;
-using Terraria.Graphics;
 using Terraria.Graphics.Effects;
 
 namespace Rosemary.Content.Elk;
@@ -25,7 +24,15 @@ partial class InkPhasing
         }
     }
 
-#region Filter
+    private record struct FloatingDust() : IUpdatingParticle
+    {
+        bool IUpdatingParticle.Update()
+        {
+            return false;
+        }
+    }
+
+    #region Filter
     [ScreenFilter(EffectPriority.VeryHigh)]
     private static bool PhasingFilter(SpriteBatch sb, GraphicsDevice device, RenderTarget2D screen, RenderTarget2D screenSwap)
     {
@@ -83,8 +90,16 @@ partial class InkPhasing
             effect.Parameters.InnerColor = new Color(255, 11, 255).ToVector4();
             effect.Parameters.OuterColor = new Color(20, 4, 251).ToVector4();
             effect.Parameters.SolidColor = new Color(7, 1, 35).ToVector4();
+            effect.Parameters.WorldPosition = Main.screenPosition;
+            effect.Parameters.Time = Main.GlobalTimeWrappedHourly;
             effect.Parameters.Zoom = 1f / Main.GameZoomTarget;
             effect.Parameters.Distance = 2100f;
+
+            effect.Parameters.Noise = new HlslSampler2D
+            {
+                Texture = Assets.Noise.MulticoloredNoise.Asset.Value,
+                Sampler = SamplerState.LinearWrap,
+            };
 
             effect.Apply();
 
@@ -99,13 +114,13 @@ partial class InkPhasing
     {
         sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullCounterClockwise);
         {
-            sb.Draw(Main.wallTarget.Texture, Main.wallTarget.Position - Main.screenPosition, Color.White * 0.45f);
+            //sb.Draw(Main.wallTarget.Texture, Main.wallTarget.Position - Main.screenPosition, Color.White * 0.45f);
 
-            sb.Draw(Main.tile2Target.Texture, Main.tile2Target.Position - Main.screenPosition, Color.White * 0.2f);
-            sb.Draw(SceneTargets.NonSolidTileEntities, Vector2.Zero, Color.White * 0.2f);
+            //sb.Draw(Main.tile2Target.Texture, Main.tile2Target.Position - Main.screenPosition, Color.White * 0.2f);
+            //sb.Draw(SceneTargets.NonSolidTileEntities, Vector2.Zero, Color.White * 0.2f);
 
-            sb.Draw(Main.tileTarget.Texture, Main.tileTarget.Position - Main.screenPosition, Color.White);
-            sb.Draw(Main.waterTarget.Texture, Main.waterTarget.Position - Main.screenPosition, Color.White);
+            //sb.Draw(Main.tileTarget.Texture, Main.tileTarget.Position - Main.screenPosition, Color.White);
+            //sb.Draw(Main.waterTarget.Texture, Main.waterTarget.Position - Main.screenPosition, Color.White);
         }
         sb.End();
 
