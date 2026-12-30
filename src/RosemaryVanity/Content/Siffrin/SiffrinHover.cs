@@ -224,9 +224,10 @@ public sealed class SiffrinHoverMount : ModMount
     {
         On_PlayerDrawLayers.DrawPlayer_RenderAllLayers += DrawPlayer_RenderAllLayers_CapturePlayer;
         On_LegacyPlayerRenderer.DrawPlayerInternal += DrawPlayerInternal_DisableLighting;
+        IL_LegacyPlayerRenderer.DrawPlayer += _ => { };
     }
 
-    private void DrawPlayerInternal_DisableLighting(
+    private static void DrawPlayerInternal_DisableLighting(
         On_LegacyPlayerRenderer.orig_DrawPlayerInternal orig,
         LegacyPlayerRenderer self,
         Camera camera,
@@ -249,13 +250,12 @@ public sealed class SiffrinHoverMount : ModMount
             return;
         }
 
-        using (new FullBrightScope())
-        {
-            orig(self, camera, drawPlayer, position, rotation, rotationOrigin, shadow, alpha, scale, headOnly);
-        }
+        using var _ = Main.gameMenu.Override(true);
+
+        orig(self, camera, drawPlayer, position, rotation, rotationOrigin, shadow, alpha, scale, headOnly);
     }
 
-    private void DrawPlayer_RenderAllLayers_CapturePlayer(On_PlayerDrawLayers.orig_DrawPlayer_RenderAllLayers orig, ref PlayerDrawSet drawInfo)
+    private static void DrawPlayer_RenderAllLayers_CapturePlayer(On_PlayerDrawLayers.orig_DrawPlayer_RenderAllLayers orig, ref PlayerDrawSet drawInfo)
     {
         if (drawInfo.drawPlayer.dead
          || drawInfo.drawPlayer.CCed
