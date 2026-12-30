@@ -14,7 +14,7 @@ float2 WorldPosition;
 
 float Distance;
 
-#define COUNT (5.0)
+#define COUNT (7.0)
 
 VIEWPORT_SIZE(ScreenSize)
 
@@ -80,8 +80,11 @@ float4 InkPhasingSwirlFragment(float2 uv : TEXCOORD0, float2 svPos : SV_POSITION
         t = Noise(noiseUv);
     	
         d = float2(
-        	t - Noise(noiseUv - float2(1, 0) * mult),
-        	t - Noise(noiseUv - float2(0, 1) * mult)
+            ddx(t),
+            ddy(t)
+        
+        	//t - Noise(noiseUv - float2(1, 0) * mult),
+        	//t - Noise(noiseUv - float2(0, 1) * mult)
         );
     	
         d = float2(-d.y, d.x);
