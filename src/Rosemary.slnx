@@ -25,7 +25,7 @@
     <Folder Name="/rosemary-mod/">
         <File Path="GlobalUsings.cs" />
         <Project Path="Rosemary/Rosemary.csproj" />
-        <Project Path="RosemaryVanity/RosemaryVanity.csproj" />
+        <Project Path="Rosemary.Vanity/Rosemary.Vanity.csproj" />
     </Folder>
 
     <Folder Name="/rosemary-mod/generators/">

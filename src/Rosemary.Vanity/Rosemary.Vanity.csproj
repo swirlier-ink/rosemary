@@ -19,6 +19,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <TmlVersion>dev</TmlVersion>
         <RootNamespace>Rosemary.Vanity</RootNamespace>
+	<AssemblyName>RosemaryVanity</AssemblyName>
         <RunCommand>dotnet</RunCommand>
     </PropertyGroup>
 
