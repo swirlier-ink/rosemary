@@ -14,8 +14,6 @@ namespace Rosemary.Content.Elk;
 
 partial class InkPhasing
 {
-    public bool Active => Main.keyState.IsKeyDown(Keys.H);
-
     public override void PostUpdateBuffs()
     {
         Player.invis |= Active;
