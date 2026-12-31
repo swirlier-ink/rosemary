@@ -192,7 +192,7 @@ public sealed class DyeCameraFilter : ModItem, IPolaroidCameraFilter
         tooltips.Insert(index + 1, line);
     }
 
-    public override bool PreDrawInInventory(SpriteBatch sb, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
+    public override bool PreDrawInInventory(SpriteBatch sb, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale, SpriteEffects spriteEffects)
     {
         if (Dye is null)
         {

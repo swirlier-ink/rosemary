@@ -238,7 +238,7 @@ public sealed class CrystallizedNought : ModItem
         }
     }
 
-    public override bool PreDrawInInventory(SpriteBatch sb, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
+    public override bool PreDrawInInventory(SpriteBatch sb, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale, SpriteEffects spriteEffects)
     {
         var texture = TextureAssets.Item[Type].Value;
 
