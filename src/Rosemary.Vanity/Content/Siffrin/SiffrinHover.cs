@@ -31,7 +31,7 @@ public sealed class SiffrinHover : ModItem
         Item.mountType = ModContent.MountType<SiffrinHoverMount>();
     }
 
-    public override void PostDrawInInventory(SpriteBatch sb, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
+    public override void PostDrawInInventory(SpriteBatch sb, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale, SpriteEffects effects)
     {
         if (Main.mouseItem == Item)
         {
