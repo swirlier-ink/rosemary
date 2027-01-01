@@ -79,7 +79,7 @@ public static partial class MiscTileSets
 		Main.NewText("??");
 		
 		var color = drawData.finalColor;
-		drawData.finalColor = (TileID.Sets.GlowColorOverride[type] ?? Color.Red with { A = 0 }) * step.Recency;
+		drawData.finalColor = (TileID.Sets.StepGlowColorOverride[type] ?? Color.Red with { A = 0 }) * step.Recency;
 
 		Main.instance.TilesRenderer.DrawBasicTile(screenPosition, screenOffset, tileX, tileY, drawData, normalTileRect, normalTilePosition);
 		

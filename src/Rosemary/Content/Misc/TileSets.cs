@@ -12,7 +12,7 @@ public static partial class MiscTileSets
     private static bool[] allowSlopedAnchor = [];
 
     private static TileGlowMode[] glowsWhenSteppedOn = [];
-    private static Color?[] glowColorOverride = [];
+    private static Color?[] stepGlowColorOverride = [];
 
     private static Mod Mod => ModContent.GetInstance<ModImpl>();
 
@@ -22,7 +22,7 @@ public static partial class MiscTileSets
         noPassiveFall = CreateSet(nameof(noPassiveFall), false);
         allowSlopedAnchor = CreateSet(nameof(allowSlopedAnchor), false);
         glowsWhenSteppedOn = CreateSet(nameof(glowsWhenSteppedOn), TileGlowMode.None, TileID.ArgonMoss, TileGlowMode.BaseSprite);
-        glowColorOverride = CreateSet(nameof(glowColorOverride), null as Color?);
+        stepGlowColorOverride = CreateSet(nameof(stepGlowColorOverride), null as Color?);
 
         return;
 
@@ -41,6 +41,6 @@ public static partial class MiscTileSets
         
         public static TileGlowMode[] GlowsWhenSteppedOn => glowsWhenSteppedOn;
         
-        public static Color?[] GlowColorOverride => glowColorOverride;
+        public static Color?[] StepGlowColorOverride => stepGlowColorOverride;
     }
 }
