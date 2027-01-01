@@ -1,4 +1,5 @@
-﻿using Terraria.ID;
+﻿using Microsoft.Xna.Framework;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Rosemary.Content.Misc;
@@ -10,6 +11,9 @@ public static partial class MiscTileSets
 
     private static bool[] allowSlopedAnchor = [];
 
+    private static TileGlowMode[] glowsWhenSteppedOn = [];
+    private static Color?[] glowColorOverride = [];
+
     private static Mod Mod => ModContent.GetInstance<ModImpl>();
 
     [ModSystemHooks.ResizeArrays]
@@ -17,13 +21,15 @@ public static partial class MiscTileSets
     {
         noPassiveFall = CreateSet(nameof(noPassiveFall), false);
         allowSlopedAnchor = CreateSet(nameof(allowSlopedAnchor), false);
+        glowsWhenSteppedOn = CreateSet(nameof(glowsWhenSteppedOn), TileGlowMode.None, TileID.ArgonMoss, TileGlowMode.BaseSprite);
+        glowColorOverride = CreateSet(nameof(glowColorOverride), null as Color?);
 
         return;
 
-        static T[] CreateSet<T>(string name, T defaultState)
+        static T[] CreateSet<T>(string name, T defaultState, params object[] inputs)
         {
             return TileID.Sets.Factory.CreateNamedSet(Mod, name)
-                         .RegisterCustomSet(defaultState);
+                         .RegisterCustomSet(defaultState, inputs);
         }
     }
 
@@ -32,5 +38,9 @@ public static partial class MiscTileSets
         public static bool[] NoPassiveFall => noPassiveFall;
 
         public static bool[] AllowSlopedAnchor => allowSlopedAnchor;
+        
+        public static TileGlowMode[] GlowsWhenSteppedOn => glowsWhenSteppedOn;
+        
+        public static Color?[] GlowColorOverride => glowColorOverride;
     }
 }
