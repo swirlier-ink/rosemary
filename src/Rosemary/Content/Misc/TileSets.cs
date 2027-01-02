@@ -20,8 +20,14 @@ public static partial class MiscTileSets
     private static void ResizeArrays()
     {
         noPassiveFall = CreateSet(nameof(noPassiveFall), false);
+
         allowSlopedAnchor = CreateSet(nameof(allowSlopedAnchor), false);
-        glowsWhenSteppedOn = CreateSet(nameof(glowsWhenSteppedOn), TileGlowMode.None, TileID.ArgonMoss, TileGlowMode.BaseSprite);
+
+        glowsWhenSteppedOn = CreateSet(
+            nameof(glowsWhenSteppedOn), TileGlowMode.None,
+            TileID.ArgonMoss, TileGlowMode.BaseSprite
+        );
+
         stepGlowColorOverride = CreateSet(nameof(stepGlowColorOverride), null as Color?);
 
         return;
