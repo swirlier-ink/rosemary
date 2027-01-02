@@ -21,10 +21,10 @@ public static partial class MiscTileSets
 	[OnLoad]
 	private static void Load_TileGlow()
 	{
-		IL_TileDrawing.DrawSingleTile += DrawTileGlow;
-	}
+        // IL_TileDrawing.DrawSingleTile += DrawSingleTile_Glow;
+    }
 
-	private static void DrawTileGlow(ILContext il)
+    private static void DrawSingleTile_Glow(ILContext il)
 	{
 		var c = new ILCursor(il);
 
